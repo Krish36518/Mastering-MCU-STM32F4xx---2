@@ -1,0 +1,10 @@
+14:32:21 **** Incremental Build of configuration Debug for project 007_TIMER_OC_pwm_led ****
+make -j18 all 
+arm-none-eabi-size  007_TIMER_OC_pwm_led.elf 
+   text	   data	    bss	    dec	    hex	filename
+   8956	     12	   1644	  10612	   2974	007_TIMER_OC_pwm_led.elf
+Finished building: default.size.stdout
+ 
+
+14:32:21 Build Finished. 0 errors, 0 warnings. (took 137ms)
+

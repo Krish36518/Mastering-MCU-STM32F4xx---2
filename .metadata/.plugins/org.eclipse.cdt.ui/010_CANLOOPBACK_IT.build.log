@@ -1,0 +1,10 @@
+15:34:20 **** Incremental Build of configuration Debug for project 010_CANLOOPBACK_IT ****
+make -j18 all 
+arm-none-eabi-size  010_CANLOOPBACK_IT.elf 
+   text	   data	    bss	    dec	    hex	filename
+  12632	     96	   2016	  14744	   3998	010_CANLOOPBACK_IT.elf
+Finished building: default.size.stdout
+ 
+
+15:34:21 Build Finished. 0 errors, 0 warnings. (took 399ms)
+

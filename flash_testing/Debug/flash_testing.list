@@ -1,0 +1,1594 @@
+
+flash_testing.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   0000010c  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000834  0800010c  0800010c  0000110c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  08000940  08000940  0000200c  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  08000940  08000940  0000200c  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  08000940  08000940  0000200c  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  08000940  08000940  0000200c  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08000940  08000940  00001940  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  08000944  08000944  00001944  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         0000000c  20000000  08000948  00002000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          00000020  2000000c  08000954  0000200c  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000604  2000002c  08000954  0000202c  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000029  00000000  00000000  0000200c  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   00002d95  00000000  00000000  00002035  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 00000c47  00000000  00000000  00004dca  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 00000360  00000000  00000000  00005a18  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 00000265  00000000  00000000  00005d78  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  0001686c  00000000  00000000  00005fdd  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   00003e69  00000000  00000000  0001c849  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    00086d0b  00000000  00000000  000206b2  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  000a73bd  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  00000b9c  00000000  00000000  000a7400  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 00000055  00000000  00000000  000a7f9c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+0800010c <__do_global_dtors_aux>:
+ 800010c:	b510      	push	{r4, lr}
+ 800010e:	4c05      	ldr	r4, [pc, #20]	@ (8000124 <__do_global_dtors_aux+0x18>)
+ 8000110:	7823      	ldrb	r3, [r4, #0]
+ 8000112:	b933      	cbnz	r3, 8000122 <__do_global_dtors_aux+0x16>
+ 8000114:	4b04      	ldr	r3, [pc, #16]	@ (8000128 <__do_global_dtors_aux+0x1c>)
+ 8000116:	b113      	cbz	r3, 800011e <__do_global_dtors_aux+0x12>
+ 8000118:	4804      	ldr	r0, [pc, #16]	@ (800012c <__do_global_dtors_aux+0x20>)
+ 800011a:	f3af 8000 	nop.w
+ 800011e:	2301      	movs	r3, #1
+ 8000120:	7023      	strb	r3, [r4, #0]
+ 8000122:	bd10      	pop	{r4, pc}
+ 8000124:	2000000c 	.word	0x2000000c
+ 8000128:	00000000 	.word	0x00000000
+ 800012c:	08000928 	.word	0x08000928
+
+08000130 <frame_dummy>:
+ 8000130:	b508      	push	{r3, lr}
+ 8000132:	4b03      	ldr	r3, [pc, #12]	@ (8000140 <frame_dummy+0x10>)
+ 8000134:	b11b      	cbz	r3, 800013e <frame_dummy+0xe>
+ 8000136:	4903      	ldr	r1, [pc, #12]	@ (8000144 <frame_dummy+0x14>)
+ 8000138:	4803      	ldr	r0, [pc, #12]	@ (8000148 <frame_dummy+0x18>)
+ 800013a:	f3af 8000 	nop.w
+ 800013e:	bd08      	pop	{r3, pc}
+ 8000140:	00000000 	.word	0x00000000
+ 8000144:	20000010 	.word	0x20000010
+ 8000148:	08000928 	.word	0x08000928
+
+0800014c <main>:
+#include "stm32f1xx_hal.h"
+
+int main(void)
+{
+ 800014c:	b580      	push	{r7, lr}
+ 800014e:	b086      	sub	sp, #24
+ 8000150:	af00      	add	r7, sp, #0
+    HAL_Init();
+ 8000152:	f000 f8bf 	bl	80002d4 <HAL_Init>
+
+    // Enable GPIOC clock
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+ 8000156:	4b18      	ldr	r3, [pc, #96]	@ (80001b8 <main+0x6c>)
+ 8000158:	699b      	ldr	r3, [r3, #24]
+ 800015a:	4a17      	ldr	r2, [pc, #92]	@ (80001b8 <main+0x6c>)
+ 800015c:	f043 0310 	orr.w	r3, r3, #16
+ 8000160:	6193      	str	r3, [r2, #24]
+ 8000162:	4b15      	ldr	r3, [pc, #84]	@ (80001b8 <main+0x6c>)
+ 8000164:	699b      	ldr	r3, [r3, #24]
+ 8000166:	f003 0310 	and.w	r3, r3, #16
+ 800016a:	607b      	str	r3, [r7, #4]
+ 800016c:	687b      	ldr	r3, [r7, #4]
+
+    GPIO_InitTypeDef gpio;
+
+    gpio.Pin = GPIO_PIN_13;
+ 800016e:	f44f 5300 	mov.w	r3, #8192	@ 0x2000
+ 8000172:	60bb      	str	r3, [r7, #8]
+    gpio.Mode = GPIO_MODE_OUTPUT_PP;
+ 8000174:	2301      	movs	r3, #1
+ 8000176:	60fb      	str	r3, [r7, #12]
+    gpio.Pull = GPIO_NOPULL;
+ 8000178:	2300      	movs	r3, #0
+ 800017a:	613b      	str	r3, [r7, #16]
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+ 800017c:	2302      	movs	r3, #2
+ 800017e:	617b      	str	r3, [r7, #20]
+
+    HAL_GPIO_Init(GPIOC, &gpio);
+ 8000180:	f107 0308 	add.w	r3, r7, #8
+ 8000184:	4619      	mov	r1, r3
+ 8000186:	480d      	ldr	r0, [pc, #52]	@ (80001bc <main+0x70>)
+ 8000188:	f000 fa0e 	bl	80005a8 <HAL_GPIO_Init>
+
+    while(1)
+    {
+        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET); // LED ON (active low)
+ 800018c:	2200      	movs	r2, #0
+ 800018e:	f44f 5100 	mov.w	r1, #8192	@ 0x2000
+ 8000192:	480a      	ldr	r0, [pc, #40]	@ (80001bc <main+0x70>)
+ 8000194:	f000 fb8c 	bl	80008b0 <HAL_GPIO_WritePin>
+        HAL_Delay(500);
+ 8000198:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 800019c:	f000 f8fc 	bl	8000398 <HAL_Delay>
+
+        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);   // LED OFF
+ 80001a0:	2201      	movs	r2, #1
+ 80001a2:	f44f 5100 	mov.w	r1, #8192	@ 0x2000
+ 80001a6:	4805      	ldr	r0, [pc, #20]	@ (80001bc <main+0x70>)
+ 80001a8:	f000 fb82 	bl	80008b0 <HAL_GPIO_WritePin>
+        HAL_Delay(500);
+ 80001ac:	f44f 70fa 	mov.w	r0, #500	@ 0x1f4
+ 80001b0:	f000 f8f2 	bl	8000398 <HAL_Delay>
+        HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET); // LED ON (active low)
+ 80001b4:	bf00      	nop
+ 80001b6:	e7e9      	b.n	800018c <main+0x40>
+ 80001b8:	40021000 	.word	0x40021000
+ 80001bc:	40011000 	.word	0x40011000
+
+080001c0 <HAL_MspInit>:
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+                    /**
+  * Initializes the Global MSP.
+  */
+void HAL_MspInit(void)
+{
+ 80001c0:	b480      	push	{r7}
+ 80001c2:	b085      	sub	sp, #20
+ 80001c4:	af00      	add	r7, sp, #0
+
+  /* USER CODE BEGIN MspInit 0 */
+
+  /* USER CODE END MspInit 0 */
+
+  __HAL_RCC_AFIO_CLK_ENABLE();
+ 80001c6:	4b15      	ldr	r3, [pc, #84]	@ (800021c <HAL_MspInit+0x5c>)
+ 80001c8:	699b      	ldr	r3, [r3, #24]
+ 80001ca:	4a14      	ldr	r2, [pc, #80]	@ (800021c <HAL_MspInit+0x5c>)
+ 80001cc:	f043 0301 	orr.w	r3, r3, #1
+ 80001d0:	6193      	str	r3, [r2, #24]
+ 80001d2:	4b12      	ldr	r3, [pc, #72]	@ (800021c <HAL_MspInit+0x5c>)
+ 80001d4:	699b      	ldr	r3, [r3, #24]
+ 80001d6:	f003 0301 	and.w	r3, r3, #1
+ 80001da:	60bb      	str	r3, [r7, #8]
+ 80001dc:	68bb      	ldr	r3, [r7, #8]
+  __HAL_RCC_PWR_CLK_ENABLE();
+ 80001de:	4b0f      	ldr	r3, [pc, #60]	@ (800021c <HAL_MspInit+0x5c>)
+ 80001e0:	69db      	ldr	r3, [r3, #28]
+ 80001e2:	4a0e      	ldr	r2, [pc, #56]	@ (800021c <HAL_MspInit+0x5c>)
+ 80001e4:	f043 5380 	orr.w	r3, r3, #268435456	@ 0x10000000
+ 80001e8:	61d3      	str	r3, [r2, #28]
+ 80001ea:	4b0c      	ldr	r3, [pc, #48]	@ (800021c <HAL_MspInit+0x5c>)
+ 80001ec:	69db      	ldr	r3, [r3, #28]
+ 80001ee:	f003 5380 	and.w	r3, r3, #268435456	@ 0x10000000
+ 80001f2:	607b      	str	r3, [r7, #4]
+ 80001f4:	687b      	ldr	r3, [r7, #4]
+
+  /* System interrupt init*/
+
+  /** DISABLE: JTAG-DP Disabled and SW-DP Disabled
+  */
+  __HAL_AFIO_REMAP_SWJ_DISABLE();
+ 80001f6:	4b0a      	ldr	r3, [pc, #40]	@ (8000220 <HAL_MspInit+0x60>)
+ 80001f8:	685b      	ldr	r3, [r3, #4]
+ 80001fa:	60fb      	str	r3, [r7, #12]
+ 80001fc:	68fb      	ldr	r3, [r7, #12]
+ 80001fe:	f023 63e0 	bic.w	r3, r3, #117440512	@ 0x7000000
+ 8000202:	60fb      	str	r3, [r7, #12]
+ 8000204:	68fb      	ldr	r3, [r7, #12]
+ 8000206:	f043 6380 	orr.w	r3, r3, #67108864	@ 0x4000000
+ 800020a:	60fb      	str	r3, [r7, #12]
+ 800020c:	4a04      	ldr	r2, [pc, #16]	@ (8000220 <HAL_MspInit+0x60>)
+ 800020e:	68fb      	ldr	r3, [r7, #12]
+ 8000210:	6053      	str	r3, [r2, #4]
+
+  /* USER CODE BEGIN MspInit 1 */
+
+  /* USER CODE END MspInit 1 */
+}
+ 8000212:	bf00      	nop
+ 8000214:	3714      	adds	r7, #20
+ 8000216:	46bd      	mov	sp, r7
+ 8000218:	bc80      	pop	{r7}
+ 800021a:	4770      	bx	lr
+ 800021c:	40021000 	.word	0x40021000
+ 8000220:	40010000 	.word	0x40010000
+
+08000224 <NMI_Handler>:
+/******************************************************************************/
+/**
+  * @brief This function handles Non maskable interrupt.
+  */
+void NMI_Handler(void)
+{
+ 8000224:	b480      	push	{r7}
+ 8000226:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN NonMaskableInt_IRQn 0 */
+
+  /* USER CODE END NonMaskableInt_IRQn 0 */
+  /* USER CODE BEGIN NonMaskableInt_IRQn 1 */
+   while (1)
+ 8000228:	bf00      	nop
+ 800022a:	e7fd      	b.n	8000228 <NMI_Handler+0x4>
+
+0800022c <HardFault_Handler>:
+
+/**
+  * @brief This function handles Hard fault interrupt.
+  */
+void HardFault_Handler(void)
+{
+ 800022c:	b480      	push	{r7}
+ 800022e:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN HardFault_IRQn 0 */
+
+  /* USER CODE END HardFault_IRQn 0 */
+  while (1)
+ 8000230:	bf00      	nop
+ 8000232:	e7fd      	b.n	8000230 <HardFault_Handler+0x4>
+
+08000234 <MemManage_Handler>:
+
+/**
+  * @brief This function handles Memory management fault.
+  */
+void MemManage_Handler(void)
+{
+ 8000234:	b480      	push	{r7}
+ 8000236:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN MemoryManagement_IRQn 0 */
+
+  /* USER CODE END MemoryManagement_IRQn 0 */
+  while (1)
+ 8000238:	bf00      	nop
+ 800023a:	e7fd      	b.n	8000238 <MemManage_Handler+0x4>
+
+0800023c <BusFault_Handler>:
+
+/**
+  * @brief This function handles Prefetch fault, memory access fault.
+  */
+void BusFault_Handler(void)
+{
+ 800023c:	b480      	push	{r7}
+ 800023e:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN BusFault_IRQn 0 */
+
+  /* USER CODE END BusFault_IRQn 0 */
+  while (1)
+ 8000240:	bf00      	nop
+ 8000242:	e7fd      	b.n	8000240 <BusFault_Handler+0x4>
+
+08000244 <UsageFault_Handler>:
+
+/**
+  * @brief This function handles Undefined instruction or illegal state.
+  */
+void UsageFault_Handler(void)
+{
+ 8000244:	b480      	push	{r7}
+ 8000246:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN UsageFault_IRQn 0 */
+
+  /* USER CODE END UsageFault_IRQn 0 */
+  while (1)
+ 8000248:	bf00      	nop
+ 800024a:	e7fd      	b.n	8000248 <UsageFault_Handler+0x4>
+
+0800024c <SVC_Handler>:
+
+/**
+  * @brief This function handles System service call via SWI instruction.
+  */
+void SVC_Handler(void)
+{
+ 800024c:	b480      	push	{r7}
+ 800024e:	af00      	add	r7, sp, #0
+
+  /* USER CODE END SVCall_IRQn 0 */
+  /* USER CODE BEGIN SVCall_IRQn 1 */
+
+  /* USER CODE END SVCall_IRQn 1 */
+}
+ 8000250:	bf00      	nop
+ 8000252:	46bd      	mov	sp, r7
+ 8000254:	bc80      	pop	{r7}
+ 8000256:	4770      	bx	lr
+
+08000258 <DebugMon_Handler>:
+
+/**
+  * @brief This function handles Debug monitor.
+  */
+void DebugMon_Handler(void)
+{
+ 8000258:	b480      	push	{r7}
+ 800025a:	af00      	add	r7, sp, #0
+
+  /* USER CODE END DebugMonitor_IRQn 0 */
+  /* USER CODE BEGIN DebugMonitor_IRQn 1 */
+
+  /* USER CODE END DebugMonitor_IRQn 1 */
+}
+ 800025c:	bf00      	nop
+ 800025e:	46bd      	mov	sp, r7
+ 8000260:	bc80      	pop	{r7}
+ 8000262:	4770      	bx	lr
+
+08000264 <PendSV_Handler>:
+
+/**
+  * @brief This function handles Pendable request for system service.
+  */
+void PendSV_Handler(void)
+{
+ 8000264:	b480      	push	{r7}
+ 8000266:	af00      	add	r7, sp, #0
+
+  /* USER CODE END PendSV_IRQn 0 */
+  /* USER CODE BEGIN PendSV_IRQn 1 */
+
+  /* USER CODE END PendSV_IRQn 1 */
+}
+ 8000268:	bf00      	nop
+ 800026a:	46bd      	mov	sp, r7
+ 800026c:	bc80      	pop	{r7}
+ 800026e:	4770      	bx	lr
+
+08000270 <SysTick_Handler>:
+
+/**
+  * @brief This function handles System tick timer.
+  */
+void SysTick_Handler(void)
+{
+ 8000270:	b580      	push	{r7, lr}
+ 8000272:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN SysTick_IRQn 0 */
+
+  /* USER CODE END SysTick_IRQn 0 */
+  HAL_IncTick();
+ 8000274:	f000 f874 	bl	8000360 <HAL_IncTick>
+  /* USER CODE BEGIN SysTick_IRQn 1 */
+
+  /* USER CODE END SysTick_IRQn 1 */
+}
+ 8000278:	bf00      	nop
+ 800027a:	bd80      	pop	{r7, pc}
+
+0800027c <SystemInit>:
+  * @note   This function should be used only after reset.
+  * @param  None
+  * @retval None
+  */
+void SystemInit (void)
+{
+ 800027c:	b480      	push	{r7}
+ 800027e:	af00      	add	r7, sp, #0
+
+  /* Configure the Vector Table location -------------------------------------*/
+#if defined(USER_VECT_TAB_ADDRESS)
+  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal SRAM. */
+#endif /* USER_VECT_TAB_ADDRESS */
+}
+ 8000280:	bf00      	nop
+ 8000282:	46bd      	mov	sp, r7
+ 8000284:	bc80      	pop	{r7}
+ 8000286:	4770      	bx	lr
+
+08000288 <Reset_Handler>:
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+
+/* Call the clock system initialization function.*/
+    bl  SystemInit
+ 8000288:	f7ff fff8 	bl	800027c <SystemInit>
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 800028c:	480b      	ldr	r0, [pc, #44]	@ (80002bc <LoopFillZerobss+0xe>)
+  ldr r1, =_edata
+ 800028e:	490c      	ldr	r1, [pc, #48]	@ (80002c0 <LoopFillZerobss+0x12>)
+  ldr r2, =_sidata
+ 8000290:	4a0c      	ldr	r2, [pc, #48]	@ (80002c4 <LoopFillZerobss+0x16>)
+  movs r3, #0
+ 8000292:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 8000294:	e002      	b.n	800029c <LoopCopyDataInit>
+
+08000296 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 8000296:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000298:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 800029a:	3304      	adds	r3, #4
+
+0800029c <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 800029c:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 800029e:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 80002a0:	d3f9      	bcc.n	8000296 <CopyDataInit>
+  
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 80002a2:	4a09      	ldr	r2, [pc, #36]	@ (80002c8 <LoopFillZerobss+0x1a>)
+  ldr r4, =_ebss
+ 80002a4:	4c09      	ldr	r4, [pc, #36]	@ (80002cc <LoopFillZerobss+0x1e>)
+  movs r3, #0
+ 80002a6:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 80002a8:	e001      	b.n	80002ae <LoopFillZerobss>
+
+080002aa <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 80002aa:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 80002ac:	3204      	adds	r2, #4
+
+080002ae <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 80002ae:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 80002b0:	d3fb      	bcc.n	80002aa <FillZerobss>
+
+/* Call static constructors */
+    bl __libc_init_array
+ 80002b2:	f000 fb15 	bl	80008e0 <__libc_init_array>
+/* Call the application's entry point.*/
+  bl main
+ 80002b6:	f7ff ff49 	bl	800014c <main>
+  bx lr
+ 80002ba:	4770      	bx	lr
+  ldr r0, =_sdata
+ 80002bc:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 80002c0:	2000000c 	.word	0x2000000c
+  ldr r2, =_sidata
+ 80002c4:	08000948 	.word	0x08000948
+  ldr r2, =_sbss
+ 80002c8:	2000000c 	.word	0x2000000c
+  ldr r4, =_ebss
+ 80002cc:	2000002c 	.word	0x2000002c
+
+080002d0 <ADC1_2_IRQHandler>:
+ * @retval : None
+*/
+    .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 80002d0:	e7fe      	b.n	80002d0 <ADC1_2_IRQHandler>
+	...
+
+080002d4 <HAL_Init>:
+  *         need to ensure that the SysTick time base is always set to 1 millisecond
+  *         to have correct HAL operation.
+  * @retval HAL status
+  */
+HAL_StatusTypeDef HAL_Init(void)
+{
+ 80002d4:	b580      	push	{r7, lr}
+ 80002d6:	af00      	add	r7, sp, #0
+    defined(STM32F102x6) || defined(STM32F102xB) || \
+    defined(STM32F103x6) || defined(STM32F103xB) || defined(STM32F103xE) || defined(STM32F103xG) || \
+    defined(STM32F105xC) || defined(STM32F107xC)
+
+  /* Prefetch buffer is not available on value line devices */
+  __HAL_FLASH_PREFETCH_BUFFER_ENABLE();
+ 80002d8:	4b08      	ldr	r3, [pc, #32]	@ (80002fc <HAL_Init+0x28>)
+ 80002da:	681b      	ldr	r3, [r3, #0]
+ 80002dc:	4a07      	ldr	r2, [pc, #28]	@ (80002fc <HAL_Init+0x28>)
+ 80002de:	f043 0310 	orr.w	r3, r3, #16
+ 80002e2:	6013      	str	r3, [r2, #0]
+#endif
+#endif /* PREFETCH_ENABLE */
+
+  /* Set Interrupt Group Priority */
+  HAL_NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+ 80002e4:	2003      	movs	r0, #3
+ 80002e6:	f000 f92b 	bl	8000540 <HAL_NVIC_SetPriorityGrouping>
+
+  /* Use systick as time base source and configure 1ms tick (default clock after Reset is HSI) */
+  HAL_InitTick(TICK_INT_PRIORITY);
+ 80002ea:	200f      	movs	r0, #15
+ 80002ec:	f000 f808 	bl	8000300 <HAL_InitTick>
+
+  /* Init the low level hardware */
+  HAL_MspInit();
+ 80002f0:	f7ff ff66 	bl	80001c0 <HAL_MspInit>
+
+  /* Return function status */
+  return HAL_OK;
+ 80002f4:	2300      	movs	r3, #0
+}
+ 80002f6:	4618      	mov	r0, r3
+ 80002f8:	bd80      	pop	{r7, pc}
+ 80002fa:	bf00      	nop
+ 80002fc:	40022000 	.word	0x40022000
+
+08000300 <HAL_InitTick>:
+  *       implementation  in user file.
+  * @param TickPriority Tick interrupt priority.
+  * @retval HAL status
+  */
+__weak HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
+{
+ 8000300:	b580      	push	{r7, lr}
+ 8000302:	b082      	sub	sp, #8
+ 8000304:	af00      	add	r7, sp, #0
+ 8000306:	6078      	str	r0, [r7, #4]
+  /* Configure the SysTick to have interrupt in 1ms time basis*/
+  if (HAL_SYSTICK_Config(SystemCoreClock / (1000U / uwTickFreq)) > 0U)
+ 8000308:	4b12      	ldr	r3, [pc, #72]	@ (8000354 <HAL_InitTick+0x54>)
+ 800030a:	681a      	ldr	r2, [r3, #0]
+ 800030c:	4b12      	ldr	r3, [pc, #72]	@ (8000358 <HAL_InitTick+0x58>)
+ 800030e:	781b      	ldrb	r3, [r3, #0]
+ 8000310:	4619      	mov	r1, r3
+ 8000312:	f44f 737a 	mov.w	r3, #1000	@ 0x3e8
+ 8000316:	fbb3 f3f1 	udiv	r3, r3, r1
+ 800031a:	fbb2 f3f3 	udiv	r3, r2, r3
+ 800031e:	4618      	mov	r0, r3
+ 8000320:	f000 f935 	bl	800058e <HAL_SYSTICK_Config>
+ 8000324:	4603      	mov	r3, r0
+ 8000326:	2b00      	cmp	r3, #0
+ 8000328:	d001      	beq.n	800032e <HAL_InitTick+0x2e>
+  {
+    return HAL_ERROR;
+ 800032a:	2301      	movs	r3, #1
+ 800032c:	e00e      	b.n	800034c <HAL_InitTick+0x4c>
+  }
+
+  /* Configure the SysTick IRQ priority */
+  if (TickPriority < (1UL << __NVIC_PRIO_BITS))
+ 800032e:	687b      	ldr	r3, [r7, #4]
+ 8000330:	2b0f      	cmp	r3, #15
+ 8000332:	d80a      	bhi.n	800034a <HAL_InitTick+0x4a>
+  {
+    HAL_NVIC_SetPriority(SysTick_IRQn, TickPriority, 0U);
+ 8000334:	2200      	movs	r2, #0
+ 8000336:	6879      	ldr	r1, [r7, #4]
+ 8000338:	f04f 30ff 	mov.w	r0, #4294967295
+ 800033c:	f000 f90b 	bl	8000556 <HAL_NVIC_SetPriority>
+    uwTickPrio = TickPriority;
+ 8000340:	4a06      	ldr	r2, [pc, #24]	@ (800035c <HAL_InitTick+0x5c>)
+ 8000342:	687b      	ldr	r3, [r7, #4]
+ 8000344:	6013      	str	r3, [r2, #0]
+  {
+    return HAL_ERROR;
+  }
+
+  /* Return function status */
+  return HAL_OK;
+ 8000346:	2300      	movs	r3, #0
+ 8000348:	e000      	b.n	800034c <HAL_InitTick+0x4c>
+    return HAL_ERROR;
+ 800034a:	2301      	movs	r3, #1
+}
+ 800034c:	4618      	mov	r0, r3
+ 800034e:	3708      	adds	r7, #8
+ 8000350:	46bd      	mov	sp, r7
+ 8000352:	bd80      	pop	{r7, pc}
+ 8000354:	20000000 	.word	0x20000000
+ 8000358:	20000008 	.word	0x20000008
+ 800035c:	20000004 	.word	0x20000004
+
+08000360 <HAL_IncTick>:
+  * @note This function is declared as __weak to be overwritten in case of other
+  *      implementations in user file.
+  * @retval None
+  */
+__weak void HAL_IncTick(void)
+{
+ 8000360:	b480      	push	{r7}
+ 8000362:	af00      	add	r7, sp, #0
+  uwTick += uwTickFreq;
+ 8000364:	4b05      	ldr	r3, [pc, #20]	@ (800037c <HAL_IncTick+0x1c>)
+ 8000366:	781b      	ldrb	r3, [r3, #0]
+ 8000368:	461a      	mov	r2, r3
+ 800036a:	4b05      	ldr	r3, [pc, #20]	@ (8000380 <HAL_IncTick+0x20>)
+ 800036c:	681b      	ldr	r3, [r3, #0]
+ 800036e:	4413      	add	r3, r2
+ 8000370:	4a03      	ldr	r2, [pc, #12]	@ (8000380 <HAL_IncTick+0x20>)
+ 8000372:	6013      	str	r3, [r2, #0]
+}
+ 8000374:	bf00      	nop
+ 8000376:	46bd      	mov	sp, r7
+ 8000378:	bc80      	pop	{r7}
+ 800037a:	4770      	bx	lr
+ 800037c:	20000008 	.word	0x20000008
+ 8000380:	20000028 	.word	0x20000028
+
+08000384 <HAL_GetTick>:
+  * @note  This function is declared as __weak to be overwritten in case of other
+  *       implementations in user file.
+  * @retval tick value
+  */
+__weak uint32_t HAL_GetTick(void)
+{
+ 8000384:	b480      	push	{r7}
+ 8000386:	af00      	add	r7, sp, #0
+  return uwTick;
+ 8000388:	4b02      	ldr	r3, [pc, #8]	@ (8000394 <HAL_GetTick+0x10>)
+ 800038a:	681b      	ldr	r3, [r3, #0]
+}
+ 800038c:	4618      	mov	r0, r3
+ 800038e:	46bd      	mov	sp, r7
+ 8000390:	bc80      	pop	{r7}
+ 8000392:	4770      	bx	lr
+ 8000394:	20000028 	.word	0x20000028
+
+08000398 <HAL_Delay>:
+  *       implementations in user file.
+  * @param Delay specifies the delay time length, in milliseconds.
+  * @retval None
+  */
+__weak void HAL_Delay(uint32_t Delay)
+{
+ 8000398:	b580      	push	{r7, lr}
+ 800039a:	b084      	sub	sp, #16
+ 800039c:	af00      	add	r7, sp, #0
+ 800039e:	6078      	str	r0, [r7, #4]
+  uint32_t tickstart = HAL_GetTick();
+ 80003a0:	f7ff fff0 	bl	8000384 <HAL_GetTick>
+ 80003a4:	60b8      	str	r0, [r7, #8]
+  uint32_t wait = Delay;
+ 80003a6:	687b      	ldr	r3, [r7, #4]
+ 80003a8:	60fb      	str	r3, [r7, #12]
+
+  /* Add a freq to guarantee minimum wait */
+  if (wait < HAL_MAX_DELAY)
+ 80003aa:	68fb      	ldr	r3, [r7, #12]
+ 80003ac:	f1b3 3fff 	cmp.w	r3, #4294967295
+ 80003b0:	d005      	beq.n	80003be <HAL_Delay+0x26>
+  {
+    wait += (uint32_t)(uwTickFreq);
+ 80003b2:	4b0a      	ldr	r3, [pc, #40]	@ (80003dc <HAL_Delay+0x44>)
+ 80003b4:	781b      	ldrb	r3, [r3, #0]
+ 80003b6:	461a      	mov	r2, r3
+ 80003b8:	68fb      	ldr	r3, [r7, #12]
+ 80003ba:	4413      	add	r3, r2
+ 80003bc:	60fb      	str	r3, [r7, #12]
+  }
+
+  while ((HAL_GetTick() - tickstart) < wait)
+ 80003be:	bf00      	nop
+ 80003c0:	f7ff ffe0 	bl	8000384 <HAL_GetTick>
+ 80003c4:	4602      	mov	r2, r0
+ 80003c6:	68bb      	ldr	r3, [r7, #8]
+ 80003c8:	1ad3      	subs	r3, r2, r3
+ 80003ca:	68fa      	ldr	r2, [r7, #12]
+ 80003cc:	429a      	cmp	r2, r3
+ 80003ce:	d8f7      	bhi.n	80003c0 <HAL_Delay+0x28>
+  {
+  }
+}
+ 80003d0:	bf00      	nop
+ 80003d2:	bf00      	nop
+ 80003d4:	3710      	adds	r7, #16
+ 80003d6:	46bd      	mov	sp, r7
+ 80003d8:	bd80      	pop	{r7, pc}
+ 80003da:	bf00      	nop
+ 80003dc:	20000008 	.word	0x20000008
+
+080003e0 <__NVIC_SetPriorityGrouping>:
+           In case of a conflict between priority grouping and available
+           priority bits (__NVIC_PRIO_BITS), the smallest possible priority group is set.
+  \param [in]      PriorityGroup  Priority grouping field.
+ */
+__STATIC_INLINE void __NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
+{
+ 80003e0:	b480      	push	{r7}
+ 80003e2:	b085      	sub	sp, #20
+ 80003e4:	af00      	add	r7, sp, #0
+ 80003e6:	6078      	str	r0, [r7, #4]
+  uint32_t reg_value;
+  uint32_t PriorityGroupTmp = (PriorityGroup & (uint32_t)0x07UL);             /* only values 0..7 are used          */
+ 80003e8:	687b      	ldr	r3, [r7, #4]
+ 80003ea:	f003 0307 	and.w	r3, r3, #7
+ 80003ee:	60fb      	str	r3, [r7, #12]
+
+  reg_value  =  SCB->AIRCR;                                                   /* read old register configuration    */
+ 80003f0:	4b0c      	ldr	r3, [pc, #48]	@ (8000424 <__NVIC_SetPriorityGrouping+0x44>)
+ 80003f2:	68db      	ldr	r3, [r3, #12]
+ 80003f4:	60bb      	str	r3, [r7, #8]
+  reg_value &= ~((uint32_t)(SCB_AIRCR_VECTKEY_Msk | SCB_AIRCR_PRIGROUP_Msk)); /* clear bits to change               */
+ 80003f6:	68ba      	ldr	r2, [r7, #8]
+ 80003f8:	f64f 03ff 	movw	r3, #63743	@ 0xf8ff
+ 80003fc:	4013      	ands	r3, r2
+ 80003fe:	60bb      	str	r3, [r7, #8]
+  reg_value  =  (reg_value                                   |
+                ((uint32_t)0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
+                (PriorityGroupTmp << SCB_AIRCR_PRIGROUP_Pos) );               /* Insert write key and priority group */
+ 8000400:	68fb      	ldr	r3, [r7, #12]
+ 8000402:	021a      	lsls	r2, r3, #8
+                ((uint32_t)0x5FAUL << SCB_AIRCR_VECTKEY_Pos) |
+ 8000404:	68bb      	ldr	r3, [r7, #8]
+ 8000406:	4313      	orrs	r3, r2
+  reg_value  =  (reg_value                                   |
+ 8000408:	f043 63bf 	orr.w	r3, r3, #100139008	@ 0x5f80000
+ 800040c:	f443 3300 	orr.w	r3, r3, #131072	@ 0x20000
+ 8000410:	60bb      	str	r3, [r7, #8]
+  SCB->AIRCR =  reg_value;
+ 8000412:	4a04      	ldr	r2, [pc, #16]	@ (8000424 <__NVIC_SetPriorityGrouping+0x44>)
+ 8000414:	68bb      	ldr	r3, [r7, #8]
+ 8000416:	60d3      	str	r3, [r2, #12]
+}
+ 8000418:	bf00      	nop
+ 800041a:	3714      	adds	r7, #20
+ 800041c:	46bd      	mov	sp, r7
+ 800041e:	bc80      	pop	{r7}
+ 8000420:	4770      	bx	lr
+ 8000422:	bf00      	nop
+ 8000424:	e000ed00 	.word	0xe000ed00
+
+08000428 <__NVIC_GetPriorityGrouping>:
+  \brief   Get Priority Grouping
+  \details Reads the priority grouping field from the NVIC Interrupt Controller.
+  \return                Priority grouping field (SCB->AIRCR [10:8] PRIGROUP field).
+ */
+__STATIC_INLINE uint32_t __NVIC_GetPriorityGrouping(void)
+{
+ 8000428:	b480      	push	{r7}
+ 800042a:	af00      	add	r7, sp, #0
+  return ((uint32_t)((SCB->AIRCR & SCB_AIRCR_PRIGROUP_Msk) >> SCB_AIRCR_PRIGROUP_Pos));
+ 800042c:	4b04      	ldr	r3, [pc, #16]	@ (8000440 <__NVIC_GetPriorityGrouping+0x18>)
+ 800042e:	68db      	ldr	r3, [r3, #12]
+ 8000430:	0a1b      	lsrs	r3, r3, #8
+ 8000432:	f003 0307 	and.w	r3, r3, #7
+}
+ 8000436:	4618      	mov	r0, r3
+ 8000438:	46bd      	mov	sp, r7
+ 800043a:	bc80      	pop	{r7}
+ 800043c:	4770      	bx	lr
+ 800043e:	bf00      	nop
+ 8000440:	e000ed00 	.word	0xe000ed00
+
+08000444 <__NVIC_SetPriority>:
+  \param [in]      IRQn  Interrupt number.
+  \param [in]  priority  Priority to set.
+  \note    The priority cannot be set for every processor exception.
+ */
+__STATIC_INLINE void __NVIC_SetPriority(IRQn_Type IRQn, uint32_t priority)
+{
+ 8000444:	b480      	push	{r7}
+ 8000446:	b083      	sub	sp, #12
+ 8000448:	af00      	add	r7, sp, #0
+ 800044a:	4603      	mov	r3, r0
+ 800044c:	6039      	str	r1, [r7, #0]
+ 800044e:	71fb      	strb	r3, [r7, #7]
+  if ((int32_t)(IRQn) >= 0)
+ 8000450:	f997 3007 	ldrsb.w	r3, [r7, #7]
+ 8000454:	2b00      	cmp	r3, #0
+ 8000456:	db0a      	blt.n	800046e <__NVIC_SetPriority+0x2a>
+  {
+    NVIC->IP[((uint32_t)IRQn)]               = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (uint32_t)0xFFUL);
+ 8000458:	683b      	ldr	r3, [r7, #0]
+ 800045a:	b2da      	uxtb	r2, r3
+ 800045c:	490c      	ldr	r1, [pc, #48]	@ (8000490 <__NVIC_SetPriority+0x4c>)
+ 800045e:	f997 3007 	ldrsb.w	r3, [r7, #7]
+ 8000462:	0112      	lsls	r2, r2, #4
+ 8000464:	b2d2      	uxtb	r2, r2
+ 8000466:	440b      	add	r3, r1
+ 8000468:	f883 2300 	strb.w	r2, [r3, #768]	@ 0x300
+  }
+  else
+  {
+    SCB->SHP[(((uint32_t)IRQn) & 0xFUL)-4UL] = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (uint32_t)0xFFUL);
+  }
+}
+ 800046c:	e00a      	b.n	8000484 <__NVIC_SetPriority+0x40>
+    SCB->SHP[(((uint32_t)IRQn) & 0xFUL)-4UL] = (uint8_t)((priority << (8U - __NVIC_PRIO_BITS)) & (uint32_t)0xFFUL);
+ 800046e:	683b      	ldr	r3, [r7, #0]
+ 8000470:	b2da      	uxtb	r2, r3
+ 8000472:	4908      	ldr	r1, [pc, #32]	@ (8000494 <__NVIC_SetPriority+0x50>)
+ 8000474:	79fb      	ldrb	r3, [r7, #7]
+ 8000476:	f003 030f 	and.w	r3, r3, #15
+ 800047a:	3b04      	subs	r3, #4
+ 800047c:	0112      	lsls	r2, r2, #4
+ 800047e:	b2d2      	uxtb	r2, r2
+ 8000480:	440b      	add	r3, r1
+ 8000482:	761a      	strb	r2, [r3, #24]
+}
+ 8000484:	bf00      	nop
+ 8000486:	370c      	adds	r7, #12
+ 8000488:	46bd      	mov	sp, r7
+ 800048a:	bc80      	pop	{r7}
+ 800048c:	4770      	bx	lr
+ 800048e:	bf00      	nop
+ 8000490:	e000e100 	.word	0xe000e100
+ 8000494:	e000ed00 	.word	0xe000ed00
+
+08000498 <NVIC_EncodePriority>:
+  \param [in]   PreemptPriority  Preemptive priority value (starting from 0).
+  \param [in]       SubPriority  Subpriority value (starting from 0).
+  \return                        Encoded priority. Value can be used in the function \ref NVIC_SetPriority().
+ */
+__STATIC_INLINE uint32_t NVIC_EncodePriority (uint32_t PriorityGroup, uint32_t PreemptPriority, uint32_t SubPriority)
+{
+ 8000498:	b480      	push	{r7}
+ 800049a:	b089      	sub	sp, #36	@ 0x24
+ 800049c:	af00      	add	r7, sp, #0
+ 800049e:	60f8      	str	r0, [r7, #12]
+ 80004a0:	60b9      	str	r1, [r7, #8]
+ 80004a2:	607a      	str	r2, [r7, #4]
+  uint32_t PriorityGroupTmp = (PriorityGroup & (uint32_t)0x07UL);   /* only values 0..7 are used          */
+ 80004a4:	68fb      	ldr	r3, [r7, #12]
+ 80004a6:	f003 0307 	and.w	r3, r3, #7
+ 80004aa:	61fb      	str	r3, [r7, #28]
+  uint32_t PreemptPriorityBits;
+  uint32_t SubPriorityBits;
+
+  PreemptPriorityBits = ((7UL - PriorityGroupTmp) > (uint32_t)(__NVIC_PRIO_BITS)) ? (uint32_t)(__NVIC_PRIO_BITS) : (uint32_t)(7UL - PriorityGroupTmp);
+ 80004ac:	69fb      	ldr	r3, [r7, #28]
+ 80004ae:	f1c3 0307 	rsb	r3, r3, #7
+ 80004b2:	2b04      	cmp	r3, #4
+ 80004b4:	bf28      	it	cs
+ 80004b6:	2304      	movcs	r3, #4
+ 80004b8:	61bb      	str	r3, [r7, #24]
+  SubPriorityBits     = ((PriorityGroupTmp + (uint32_t)(__NVIC_PRIO_BITS)) < (uint32_t)7UL) ? (uint32_t)0UL : (uint32_t)((PriorityGroupTmp - 7UL) + (uint32_t)(__NVIC_PRIO_BITS));
+ 80004ba:	69fb      	ldr	r3, [r7, #28]
+ 80004bc:	3304      	adds	r3, #4
+ 80004be:	2b06      	cmp	r3, #6
+ 80004c0:	d902      	bls.n	80004c8 <NVIC_EncodePriority+0x30>
+ 80004c2:	69fb      	ldr	r3, [r7, #28]
+ 80004c4:	3b03      	subs	r3, #3
+ 80004c6:	e000      	b.n	80004ca <NVIC_EncodePriority+0x32>
+ 80004c8:	2300      	movs	r3, #0
+ 80004ca:	617b      	str	r3, [r7, #20]
+
+  return (
+           ((PreemptPriority & (uint32_t)((1UL << (PreemptPriorityBits)) - 1UL)) << SubPriorityBits) |
+ 80004cc:	f04f 32ff 	mov.w	r2, #4294967295
+ 80004d0:	69bb      	ldr	r3, [r7, #24]
+ 80004d2:	fa02 f303 	lsl.w	r3, r2, r3
+ 80004d6:	43da      	mvns	r2, r3
+ 80004d8:	68bb      	ldr	r3, [r7, #8]
+ 80004da:	401a      	ands	r2, r3
+ 80004dc:	697b      	ldr	r3, [r7, #20]
+ 80004de:	409a      	lsls	r2, r3
+           ((SubPriority     & (uint32_t)((1UL << (SubPriorityBits    )) - 1UL)))
+ 80004e0:	f04f 31ff 	mov.w	r1, #4294967295
+ 80004e4:	697b      	ldr	r3, [r7, #20]
+ 80004e6:	fa01 f303 	lsl.w	r3, r1, r3
+ 80004ea:	43d9      	mvns	r1, r3
+ 80004ec:	687b      	ldr	r3, [r7, #4]
+ 80004ee:	400b      	ands	r3, r1
+           ((PreemptPriority & (uint32_t)((1UL << (PreemptPriorityBits)) - 1UL)) << SubPriorityBits) |
+ 80004f0:	4313      	orrs	r3, r2
+         );
+}
+ 80004f2:	4618      	mov	r0, r3
+ 80004f4:	3724      	adds	r7, #36	@ 0x24
+ 80004f6:	46bd      	mov	sp, r7
+ 80004f8:	bc80      	pop	{r7}
+ 80004fa:	4770      	bx	lr
+
+080004fc <SysTick_Config>:
+  \note    When the variable <b>__Vendor_SysTickConfig</b> is set to 1, then the
+           function <b>SysTick_Config</b> is not included. In this case, the file <b><i>device</i>.h</b>
+           must contain a vendor-specific implementation of this function.
+ */
+__STATIC_INLINE uint32_t SysTick_Config(uint32_t ticks)
+{
+ 80004fc:	b580      	push	{r7, lr}
+ 80004fe:	b082      	sub	sp, #8
+ 8000500:	af00      	add	r7, sp, #0
+ 8000502:	6078      	str	r0, [r7, #4]
+  if ((ticks - 1UL) > SysTick_LOAD_RELOAD_Msk)
+ 8000504:	687b      	ldr	r3, [r7, #4]
+ 8000506:	3b01      	subs	r3, #1
+ 8000508:	f1b3 7f80 	cmp.w	r3, #16777216	@ 0x1000000
+ 800050c:	d301      	bcc.n	8000512 <SysTick_Config+0x16>
+  {
+    return (1UL);                                                   /* Reload value impossible */
+ 800050e:	2301      	movs	r3, #1
+ 8000510:	e00f      	b.n	8000532 <SysTick_Config+0x36>
+  }
+
+  SysTick->LOAD  = (uint32_t)(ticks - 1UL);                         /* set reload register */
+ 8000512:	4a0a      	ldr	r2, [pc, #40]	@ (800053c <SysTick_Config+0x40>)
+ 8000514:	687b      	ldr	r3, [r7, #4]
+ 8000516:	3b01      	subs	r3, #1
+ 8000518:	6053      	str	r3, [r2, #4]
+  NVIC_SetPriority (SysTick_IRQn, (1UL << __NVIC_PRIO_BITS) - 1UL); /* set Priority for Systick Interrupt */
+ 800051a:	210f      	movs	r1, #15
+ 800051c:	f04f 30ff 	mov.w	r0, #4294967295
+ 8000520:	f7ff ff90 	bl	8000444 <__NVIC_SetPriority>
+  SysTick->VAL   = 0UL;                                             /* Load the SysTick Counter Value */
+ 8000524:	4b05      	ldr	r3, [pc, #20]	@ (800053c <SysTick_Config+0x40>)
+ 8000526:	2200      	movs	r2, #0
+ 8000528:	609a      	str	r2, [r3, #8]
+  SysTick->CTRL  = SysTick_CTRL_CLKSOURCE_Msk |
+ 800052a:	4b04      	ldr	r3, [pc, #16]	@ (800053c <SysTick_Config+0x40>)
+ 800052c:	2207      	movs	r2, #7
+ 800052e:	601a      	str	r2, [r3, #0]
+                   SysTick_CTRL_TICKINT_Msk   |
+                   SysTick_CTRL_ENABLE_Msk;                         /* Enable SysTick IRQ and SysTick Timer */
+  return (0UL);                                                     /* Function successful */
+ 8000530:	2300      	movs	r3, #0
+}
+ 8000532:	4618      	mov	r0, r3
+ 8000534:	3708      	adds	r7, #8
+ 8000536:	46bd      	mov	sp, r7
+ 8000538:	bd80      	pop	{r7, pc}
+ 800053a:	bf00      	nop
+ 800053c:	e000e010 	.word	0xe000e010
+
+08000540 <HAL_NVIC_SetPriorityGrouping>:
+  * @note   When the NVIC_PriorityGroup_0 is selected, IRQ preemption is no more possible. 
+  *         The pending IRQ priority will be managed only by the subpriority. 
+  * @retval None
+  */
+void HAL_NVIC_SetPriorityGrouping(uint32_t PriorityGroup)
+{
+ 8000540:	b580      	push	{r7, lr}
+ 8000542:	b082      	sub	sp, #8
+ 8000544:	af00      	add	r7, sp, #0
+ 8000546:	6078      	str	r0, [r7, #4]
+  /* Check the parameters */
+  assert_param(IS_NVIC_PRIORITY_GROUP(PriorityGroup));
+  
+  /* Set the PRIGROUP[10:8] bits according to the PriorityGroup parameter value */
+  NVIC_SetPriorityGrouping(PriorityGroup);
+ 8000548:	6878      	ldr	r0, [r7, #4]
+ 800054a:	f7ff ff49 	bl	80003e0 <__NVIC_SetPriorityGrouping>
+}
+ 800054e:	bf00      	nop
+ 8000550:	3708      	adds	r7, #8
+ 8000552:	46bd      	mov	sp, r7
+ 8000554:	bd80      	pop	{r7, pc}
+
+08000556 <HAL_NVIC_SetPriority>:
+  *         This parameter can be a value between 0 and 15
+  *         A lower priority value indicates a higher priority.          
+  * @retval None
+  */
+void HAL_NVIC_SetPriority(IRQn_Type IRQn, uint32_t PreemptPriority, uint32_t SubPriority)
+{ 
+ 8000556:	b580      	push	{r7, lr}
+ 8000558:	b086      	sub	sp, #24
+ 800055a:	af00      	add	r7, sp, #0
+ 800055c:	4603      	mov	r3, r0
+ 800055e:	60b9      	str	r1, [r7, #8]
+ 8000560:	607a      	str	r2, [r7, #4]
+ 8000562:	73fb      	strb	r3, [r7, #15]
+  uint32_t prioritygroup = 0x00U;
+ 8000564:	2300      	movs	r3, #0
+ 8000566:	617b      	str	r3, [r7, #20]
+  
+  /* Check the parameters */
+  assert_param(IS_NVIC_SUB_PRIORITY(SubPriority));
+  assert_param(IS_NVIC_PREEMPTION_PRIORITY(PreemptPriority));
+  
+  prioritygroup = NVIC_GetPriorityGrouping();
+ 8000568:	f7ff ff5e 	bl	8000428 <__NVIC_GetPriorityGrouping>
+ 800056c:	6178      	str	r0, [r7, #20]
+  
+  NVIC_SetPriority(IRQn, NVIC_EncodePriority(prioritygroup, PreemptPriority, SubPriority));
+ 800056e:	687a      	ldr	r2, [r7, #4]
+ 8000570:	68b9      	ldr	r1, [r7, #8]
+ 8000572:	6978      	ldr	r0, [r7, #20]
+ 8000574:	f7ff ff90 	bl	8000498 <NVIC_EncodePriority>
+ 8000578:	4602      	mov	r2, r0
+ 800057a:	f997 300f 	ldrsb.w	r3, [r7, #15]
+ 800057e:	4611      	mov	r1, r2
+ 8000580:	4618      	mov	r0, r3
+ 8000582:	f7ff ff5f 	bl	8000444 <__NVIC_SetPriority>
+}
+ 8000586:	bf00      	nop
+ 8000588:	3718      	adds	r7, #24
+ 800058a:	46bd      	mov	sp, r7
+ 800058c:	bd80      	pop	{r7, pc}
+
+0800058e <HAL_SYSTICK_Config>:
+  * @param  TicksNumb: Specifies the ticks Number of ticks between two interrupts.
+  * @retval status:  - 0  Function succeeded.
+  *                  - 1  Function failed.
+  */
+uint32_t HAL_SYSTICK_Config(uint32_t TicksNumb)
+{
+ 800058e:	b580      	push	{r7, lr}
+ 8000590:	b082      	sub	sp, #8
+ 8000592:	af00      	add	r7, sp, #0
+ 8000594:	6078      	str	r0, [r7, #4]
+   return SysTick_Config(TicksNumb);
+ 8000596:	6878      	ldr	r0, [r7, #4]
+ 8000598:	f7ff ffb0 	bl	80004fc <SysTick_Config>
+ 800059c:	4603      	mov	r3, r0
+}
+ 800059e:	4618      	mov	r0, r3
+ 80005a0:	3708      	adds	r7, #8
+ 80005a2:	46bd      	mov	sp, r7
+ 80005a4:	bd80      	pop	{r7, pc}
+	...
+
+080005a8 <HAL_GPIO_Init>:
+  * @param  GPIO_Init: pointer to a GPIO_InitTypeDef structure that contains
+  *         the configuration information for the specified GPIO peripheral.
+  * @retval None
+  */
+void HAL_GPIO_Init(GPIO_TypeDef  *GPIOx, GPIO_InitTypeDef *GPIO_Init)
+{
+ 80005a8:	b480      	push	{r7}
+ 80005aa:	b08b      	sub	sp, #44	@ 0x2c
+ 80005ac:	af00      	add	r7, sp, #0
+ 80005ae:	6078      	str	r0, [r7, #4]
+ 80005b0:	6039      	str	r1, [r7, #0]
+  uint32_t position = 0x00u;
+ 80005b2:	2300      	movs	r3, #0
+ 80005b4:	627b      	str	r3, [r7, #36]	@ 0x24
+  uint32_t ioposition;
+  uint32_t iocurrent;
+  uint32_t temp;
+  uint32_t config = 0x00u;
+ 80005b6:	2300      	movs	r3, #0
+ 80005b8:	623b      	str	r3, [r7, #32]
+  assert_param(IS_GPIO_ALL_INSTANCE(GPIOx));
+  assert_param(IS_GPIO_PIN(GPIO_Init->Pin));
+  assert_param(IS_GPIO_MODE(GPIO_Init->Mode));
+
+  /* Configure the port pins */
+  while (((GPIO_Init->Pin) >> position) != 0x00u)
+ 80005ba:	e169      	b.n	8000890 <HAL_GPIO_Init+0x2e8>
+  {
+    /* Get the IO position */
+    ioposition = (0x01uL << position);
+ 80005bc:	2201      	movs	r2, #1
+ 80005be:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 80005c0:	fa02 f303 	lsl.w	r3, r2, r3
+ 80005c4:	61fb      	str	r3, [r7, #28]
+
+    /* Get the current IO position */
+    iocurrent = (uint32_t)(GPIO_Init->Pin) & ioposition;
+ 80005c6:	683b      	ldr	r3, [r7, #0]
+ 80005c8:	681b      	ldr	r3, [r3, #0]
+ 80005ca:	69fa      	ldr	r2, [r7, #28]
+ 80005cc:	4013      	ands	r3, r2
+ 80005ce:	61bb      	str	r3, [r7, #24]
+
+    if (iocurrent == ioposition)
+ 80005d0:	69ba      	ldr	r2, [r7, #24]
+ 80005d2:	69fb      	ldr	r3, [r7, #28]
+ 80005d4:	429a      	cmp	r2, r3
+ 80005d6:	f040 8158 	bne.w	800088a <HAL_GPIO_Init+0x2e2>
+    {
+      /* Check the Alternate function parameters */
+      assert_param(IS_GPIO_AF_INSTANCE(GPIOx));
+
+      /* Based on the required mode, filling config variable with MODEy[1:0] and CNFy[3:2] corresponding bits */
+      switch (GPIO_Init->Mode)
+ 80005da:	683b      	ldr	r3, [r7, #0]
+ 80005dc:	685b      	ldr	r3, [r3, #4]
+ 80005de:	4a9a      	ldr	r2, [pc, #616]	@ (8000848 <HAL_GPIO_Init+0x2a0>)
+ 80005e0:	4293      	cmp	r3, r2
+ 80005e2:	d05e      	beq.n	80006a2 <HAL_GPIO_Init+0xfa>
+ 80005e4:	4a98      	ldr	r2, [pc, #608]	@ (8000848 <HAL_GPIO_Init+0x2a0>)
+ 80005e6:	4293      	cmp	r3, r2
+ 80005e8:	d875      	bhi.n	80006d6 <HAL_GPIO_Init+0x12e>
+ 80005ea:	4a98      	ldr	r2, [pc, #608]	@ (800084c <HAL_GPIO_Init+0x2a4>)
+ 80005ec:	4293      	cmp	r3, r2
+ 80005ee:	d058      	beq.n	80006a2 <HAL_GPIO_Init+0xfa>
+ 80005f0:	4a96      	ldr	r2, [pc, #600]	@ (800084c <HAL_GPIO_Init+0x2a4>)
+ 80005f2:	4293      	cmp	r3, r2
+ 80005f4:	d86f      	bhi.n	80006d6 <HAL_GPIO_Init+0x12e>
+ 80005f6:	4a96      	ldr	r2, [pc, #600]	@ (8000850 <HAL_GPIO_Init+0x2a8>)
+ 80005f8:	4293      	cmp	r3, r2
+ 80005fa:	d052      	beq.n	80006a2 <HAL_GPIO_Init+0xfa>
+ 80005fc:	4a94      	ldr	r2, [pc, #592]	@ (8000850 <HAL_GPIO_Init+0x2a8>)
+ 80005fe:	4293      	cmp	r3, r2
+ 8000600:	d869      	bhi.n	80006d6 <HAL_GPIO_Init+0x12e>
+ 8000602:	4a94      	ldr	r2, [pc, #592]	@ (8000854 <HAL_GPIO_Init+0x2ac>)
+ 8000604:	4293      	cmp	r3, r2
+ 8000606:	d04c      	beq.n	80006a2 <HAL_GPIO_Init+0xfa>
+ 8000608:	4a92      	ldr	r2, [pc, #584]	@ (8000854 <HAL_GPIO_Init+0x2ac>)
+ 800060a:	4293      	cmp	r3, r2
+ 800060c:	d863      	bhi.n	80006d6 <HAL_GPIO_Init+0x12e>
+ 800060e:	4a92      	ldr	r2, [pc, #584]	@ (8000858 <HAL_GPIO_Init+0x2b0>)
+ 8000610:	4293      	cmp	r3, r2
+ 8000612:	d046      	beq.n	80006a2 <HAL_GPIO_Init+0xfa>
+ 8000614:	4a90      	ldr	r2, [pc, #576]	@ (8000858 <HAL_GPIO_Init+0x2b0>)
+ 8000616:	4293      	cmp	r3, r2
+ 8000618:	d85d      	bhi.n	80006d6 <HAL_GPIO_Init+0x12e>
+ 800061a:	2b12      	cmp	r3, #18
+ 800061c:	d82a      	bhi.n	8000674 <HAL_GPIO_Init+0xcc>
+ 800061e:	2b12      	cmp	r3, #18
+ 8000620:	d859      	bhi.n	80006d6 <HAL_GPIO_Init+0x12e>
+ 8000622:	a201      	add	r2, pc, #4	@ (adr r2, 8000628 <HAL_GPIO_Init+0x80>)
+ 8000624:	f852 f023 	ldr.w	pc, [r2, r3, lsl #2]
+ 8000628:	080006a3 	.word	0x080006a3
+ 800062c:	0800067d 	.word	0x0800067d
+ 8000630:	0800068f 	.word	0x0800068f
+ 8000634:	080006d1 	.word	0x080006d1
+ 8000638:	080006d7 	.word	0x080006d7
+ 800063c:	080006d7 	.word	0x080006d7
+ 8000640:	080006d7 	.word	0x080006d7
+ 8000644:	080006d7 	.word	0x080006d7
+ 8000648:	080006d7 	.word	0x080006d7
+ 800064c:	080006d7 	.word	0x080006d7
+ 8000650:	080006d7 	.word	0x080006d7
+ 8000654:	080006d7 	.word	0x080006d7
+ 8000658:	080006d7 	.word	0x080006d7
+ 800065c:	080006d7 	.word	0x080006d7
+ 8000660:	080006d7 	.word	0x080006d7
+ 8000664:	080006d7 	.word	0x080006d7
+ 8000668:	080006d7 	.word	0x080006d7
+ 800066c:	08000685 	.word	0x08000685
+ 8000670:	08000699 	.word	0x08000699
+ 8000674:	4a79      	ldr	r2, [pc, #484]	@ (800085c <HAL_GPIO_Init+0x2b4>)
+ 8000676:	4293      	cmp	r3, r2
+ 8000678:	d013      	beq.n	80006a2 <HAL_GPIO_Init+0xfa>
+          config = GPIO_CR_MODE_INPUT + GPIO_CR_CNF_ANALOG;
+          break;
+
+        /* Parameters are checked with assert_param */
+        default:
+          break;
+ 800067a:	e02c      	b.n	80006d6 <HAL_GPIO_Init+0x12e>
+          config = GPIO_Init->Speed + GPIO_CR_CNF_GP_OUTPUT_PP;
+ 800067c:	683b      	ldr	r3, [r7, #0]
+ 800067e:	68db      	ldr	r3, [r3, #12]
+ 8000680:	623b      	str	r3, [r7, #32]
+          break;
+ 8000682:	e029      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          config = GPIO_Init->Speed + GPIO_CR_CNF_GP_OUTPUT_OD;
+ 8000684:	683b      	ldr	r3, [r7, #0]
+ 8000686:	68db      	ldr	r3, [r3, #12]
+ 8000688:	3304      	adds	r3, #4
+ 800068a:	623b      	str	r3, [r7, #32]
+          break;
+ 800068c:	e024      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          config = GPIO_Init->Speed + GPIO_CR_CNF_AF_OUTPUT_PP;
+ 800068e:	683b      	ldr	r3, [r7, #0]
+ 8000690:	68db      	ldr	r3, [r3, #12]
+ 8000692:	3308      	adds	r3, #8
+ 8000694:	623b      	str	r3, [r7, #32]
+          break;
+ 8000696:	e01f      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          config = GPIO_Init->Speed + GPIO_CR_CNF_AF_OUTPUT_OD;
+ 8000698:	683b      	ldr	r3, [r7, #0]
+ 800069a:	68db      	ldr	r3, [r3, #12]
+ 800069c:	330c      	adds	r3, #12
+ 800069e:	623b      	str	r3, [r7, #32]
+          break;
+ 80006a0:	e01a      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          if (GPIO_Init->Pull == GPIO_NOPULL)
+ 80006a2:	683b      	ldr	r3, [r7, #0]
+ 80006a4:	689b      	ldr	r3, [r3, #8]
+ 80006a6:	2b00      	cmp	r3, #0
+ 80006a8:	d102      	bne.n	80006b0 <HAL_GPIO_Init+0x108>
+            config = GPIO_CR_MODE_INPUT + GPIO_CR_CNF_INPUT_FLOATING;
+ 80006aa:	2304      	movs	r3, #4
+ 80006ac:	623b      	str	r3, [r7, #32]
+          break;
+ 80006ae:	e013      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          else if (GPIO_Init->Pull == GPIO_PULLUP)
+ 80006b0:	683b      	ldr	r3, [r7, #0]
+ 80006b2:	689b      	ldr	r3, [r3, #8]
+ 80006b4:	2b01      	cmp	r3, #1
+ 80006b6:	d105      	bne.n	80006c4 <HAL_GPIO_Init+0x11c>
+            config = GPIO_CR_MODE_INPUT + GPIO_CR_CNF_INPUT_PU_PD;
+ 80006b8:	2308      	movs	r3, #8
+ 80006ba:	623b      	str	r3, [r7, #32]
+            GPIOx->BSRR = ioposition;
+ 80006bc:	687b      	ldr	r3, [r7, #4]
+ 80006be:	69fa      	ldr	r2, [r7, #28]
+ 80006c0:	611a      	str	r2, [r3, #16]
+          break;
+ 80006c2:	e009      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+            config = GPIO_CR_MODE_INPUT + GPIO_CR_CNF_INPUT_PU_PD;
+ 80006c4:	2308      	movs	r3, #8
+ 80006c6:	623b      	str	r3, [r7, #32]
+            GPIOx->BRR = ioposition;
+ 80006c8:	687b      	ldr	r3, [r7, #4]
+ 80006ca:	69fa      	ldr	r2, [r7, #28]
+ 80006cc:	615a      	str	r2, [r3, #20]
+          break;
+ 80006ce:	e003      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          config = GPIO_CR_MODE_INPUT + GPIO_CR_CNF_ANALOG;
+ 80006d0:	2300      	movs	r3, #0
+ 80006d2:	623b      	str	r3, [r7, #32]
+          break;
+ 80006d4:	e000      	b.n	80006d8 <HAL_GPIO_Init+0x130>
+          break;
+ 80006d6:	bf00      	nop
+      }
+
+      /* Check if the current bit belongs to first half or last half of the pin count number
+       in order to address CRH or CRL register*/
+      configregister = (iocurrent < GPIO_PIN_8) ? &GPIOx->CRL     : &GPIOx->CRH;
+ 80006d8:	69bb      	ldr	r3, [r7, #24]
+ 80006da:	2bff      	cmp	r3, #255	@ 0xff
+ 80006dc:	d801      	bhi.n	80006e2 <HAL_GPIO_Init+0x13a>
+ 80006de:	687b      	ldr	r3, [r7, #4]
+ 80006e0:	e001      	b.n	80006e6 <HAL_GPIO_Init+0x13e>
+ 80006e2:	687b      	ldr	r3, [r7, #4]
+ 80006e4:	3304      	adds	r3, #4
+ 80006e6:	617b      	str	r3, [r7, #20]
+      registeroffset = (iocurrent < GPIO_PIN_8) ? (position << 2u) : ((position - 8u) << 2u);
+ 80006e8:	69bb      	ldr	r3, [r7, #24]
+ 80006ea:	2bff      	cmp	r3, #255	@ 0xff
+ 80006ec:	d802      	bhi.n	80006f4 <HAL_GPIO_Init+0x14c>
+ 80006ee:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 80006f0:	009b      	lsls	r3, r3, #2
+ 80006f2:	e002      	b.n	80006fa <HAL_GPIO_Init+0x152>
+ 80006f4:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 80006f6:	3b08      	subs	r3, #8
+ 80006f8:	009b      	lsls	r3, r3, #2
+ 80006fa:	613b      	str	r3, [r7, #16]
+
+      /* Apply the new configuration of the pin to the register */
+      MODIFY_REG((*configregister), ((GPIO_CRL_MODE0 | GPIO_CRL_CNF0) << registeroffset), (config << registeroffset));
+ 80006fc:	697b      	ldr	r3, [r7, #20]
+ 80006fe:	681a      	ldr	r2, [r3, #0]
+ 8000700:	210f      	movs	r1, #15
+ 8000702:	693b      	ldr	r3, [r7, #16]
+ 8000704:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000708:	43db      	mvns	r3, r3
+ 800070a:	401a      	ands	r2, r3
+ 800070c:	6a39      	ldr	r1, [r7, #32]
+ 800070e:	693b      	ldr	r3, [r7, #16]
+ 8000710:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000714:	431a      	orrs	r2, r3
+ 8000716:	697b      	ldr	r3, [r7, #20]
+ 8000718:	601a      	str	r2, [r3, #0]
+
+      /*--------------------- EXTI Mode Configuration ------------------------*/
+      /* Configure the External Interrupt or event for the current IO */
+      if ((GPIO_Init->Mode & EXTI_MODE) == EXTI_MODE)
+ 800071a:	683b      	ldr	r3, [r7, #0]
+ 800071c:	685b      	ldr	r3, [r3, #4]
+ 800071e:	f003 5380 	and.w	r3, r3, #268435456	@ 0x10000000
+ 8000722:	2b00      	cmp	r3, #0
+ 8000724:	f000 80b1 	beq.w	800088a <HAL_GPIO_Init+0x2e2>
+      {
+        /* Enable AFIO Clock */
+        __HAL_RCC_AFIO_CLK_ENABLE();
+ 8000728:	4b4d      	ldr	r3, [pc, #308]	@ (8000860 <HAL_GPIO_Init+0x2b8>)
+ 800072a:	699b      	ldr	r3, [r3, #24]
+ 800072c:	4a4c      	ldr	r2, [pc, #304]	@ (8000860 <HAL_GPIO_Init+0x2b8>)
+ 800072e:	f043 0301 	orr.w	r3, r3, #1
+ 8000732:	6193      	str	r3, [r2, #24]
+ 8000734:	4b4a      	ldr	r3, [pc, #296]	@ (8000860 <HAL_GPIO_Init+0x2b8>)
+ 8000736:	699b      	ldr	r3, [r3, #24]
+ 8000738:	f003 0301 	and.w	r3, r3, #1
+ 800073c:	60bb      	str	r3, [r7, #8]
+ 800073e:	68bb      	ldr	r3, [r7, #8]
+        temp = AFIO->EXTICR[position >> 2u];
+ 8000740:	4a48      	ldr	r2, [pc, #288]	@ (8000864 <HAL_GPIO_Init+0x2bc>)
+ 8000742:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8000744:	089b      	lsrs	r3, r3, #2
+ 8000746:	3302      	adds	r3, #2
+ 8000748:	f852 3023 	ldr.w	r3, [r2, r3, lsl #2]
+ 800074c:	60fb      	str	r3, [r7, #12]
+        CLEAR_BIT(temp, (0x0Fu) << (4u * (position & 0x03u)));
+ 800074e:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8000750:	f003 0303 	and.w	r3, r3, #3
+ 8000754:	009b      	lsls	r3, r3, #2
+ 8000756:	220f      	movs	r2, #15
+ 8000758:	fa02 f303 	lsl.w	r3, r2, r3
+ 800075c:	43db      	mvns	r3, r3
+ 800075e:	68fa      	ldr	r2, [r7, #12]
+ 8000760:	4013      	ands	r3, r2
+ 8000762:	60fb      	str	r3, [r7, #12]
+        SET_BIT(temp, (GPIO_GET_INDEX(GPIOx)) << (4u * (position & 0x03u)));
+ 8000764:	687b      	ldr	r3, [r7, #4]
+ 8000766:	4a40      	ldr	r2, [pc, #256]	@ (8000868 <HAL_GPIO_Init+0x2c0>)
+ 8000768:	4293      	cmp	r3, r2
+ 800076a:	d013      	beq.n	8000794 <HAL_GPIO_Init+0x1ec>
+ 800076c:	687b      	ldr	r3, [r7, #4]
+ 800076e:	4a3f      	ldr	r2, [pc, #252]	@ (800086c <HAL_GPIO_Init+0x2c4>)
+ 8000770:	4293      	cmp	r3, r2
+ 8000772:	d00d      	beq.n	8000790 <HAL_GPIO_Init+0x1e8>
+ 8000774:	687b      	ldr	r3, [r7, #4]
+ 8000776:	4a3e      	ldr	r2, [pc, #248]	@ (8000870 <HAL_GPIO_Init+0x2c8>)
+ 8000778:	4293      	cmp	r3, r2
+ 800077a:	d007      	beq.n	800078c <HAL_GPIO_Init+0x1e4>
+ 800077c:	687b      	ldr	r3, [r7, #4]
+ 800077e:	4a3d      	ldr	r2, [pc, #244]	@ (8000874 <HAL_GPIO_Init+0x2cc>)
+ 8000780:	4293      	cmp	r3, r2
+ 8000782:	d101      	bne.n	8000788 <HAL_GPIO_Init+0x1e0>
+ 8000784:	2303      	movs	r3, #3
+ 8000786:	e006      	b.n	8000796 <HAL_GPIO_Init+0x1ee>
+ 8000788:	2304      	movs	r3, #4
+ 800078a:	e004      	b.n	8000796 <HAL_GPIO_Init+0x1ee>
+ 800078c:	2302      	movs	r3, #2
+ 800078e:	e002      	b.n	8000796 <HAL_GPIO_Init+0x1ee>
+ 8000790:	2301      	movs	r3, #1
+ 8000792:	e000      	b.n	8000796 <HAL_GPIO_Init+0x1ee>
+ 8000794:	2300      	movs	r3, #0
+ 8000796:	6a7a      	ldr	r2, [r7, #36]	@ 0x24
+ 8000798:	f002 0203 	and.w	r2, r2, #3
+ 800079c:	0092      	lsls	r2, r2, #2
+ 800079e:	4093      	lsls	r3, r2
+ 80007a0:	68fa      	ldr	r2, [r7, #12]
+ 80007a2:	4313      	orrs	r3, r2
+ 80007a4:	60fb      	str	r3, [r7, #12]
+        AFIO->EXTICR[position >> 2u] = temp;
+ 80007a6:	492f      	ldr	r1, [pc, #188]	@ (8000864 <HAL_GPIO_Init+0x2bc>)
+ 80007a8:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 80007aa:	089b      	lsrs	r3, r3, #2
+ 80007ac:	3302      	adds	r3, #2
+ 80007ae:	68fa      	ldr	r2, [r7, #12]
+ 80007b0:	f841 2023 	str.w	r2, [r1, r3, lsl #2]
+
+
+        /* Enable or disable the rising trigger */
+        if ((GPIO_Init->Mode & RISING_EDGE) == RISING_EDGE)
+ 80007b4:	683b      	ldr	r3, [r7, #0]
+ 80007b6:	685b      	ldr	r3, [r3, #4]
+ 80007b8:	f403 1380 	and.w	r3, r3, #1048576	@ 0x100000
+ 80007bc:	2b00      	cmp	r3, #0
+ 80007be:	d006      	beq.n	80007ce <HAL_GPIO_Init+0x226>
+        {
+          SET_BIT(EXTI->RTSR, iocurrent);
+ 80007c0:	4b2d      	ldr	r3, [pc, #180]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007c2:	689a      	ldr	r2, [r3, #8]
+ 80007c4:	492c      	ldr	r1, [pc, #176]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007c6:	69bb      	ldr	r3, [r7, #24]
+ 80007c8:	4313      	orrs	r3, r2
+ 80007ca:	608b      	str	r3, [r1, #8]
+ 80007cc:	e006      	b.n	80007dc <HAL_GPIO_Init+0x234>
+        }
+        else
+        {
+          CLEAR_BIT(EXTI->RTSR, iocurrent);
+ 80007ce:	4b2a      	ldr	r3, [pc, #168]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007d0:	689a      	ldr	r2, [r3, #8]
+ 80007d2:	69bb      	ldr	r3, [r7, #24]
+ 80007d4:	43db      	mvns	r3, r3
+ 80007d6:	4928      	ldr	r1, [pc, #160]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007d8:	4013      	ands	r3, r2
+ 80007da:	608b      	str	r3, [r1, #8]
+        }
+
+        /* Enable or disable the falling trigger */
+        if ((GPIO_Init->Mode & FALLING_EDGE) == FALLING_EDGE)
+ 80007dc:	683b      	ldr	r3, [r7, #0]
+ 80007de:	685b      	ldr	r3, [r3, #4]
+ 80007e0:	f403 1300 	and.w	r3, r3, #2097152	@ 0x200000
+ 80007e4:	2b00      	cmp	r3, #0
+ 80007e6:	d006      	beq.n	80007f6 <HAL_GPIO_Init+0x24e>
+        {
+          SET_BIT(EXTI->FTSR, iocurrent);
+ 80007e8:	4b23      	ldr	r3, [pc, #140]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007ea:	68da      	ldr	r2, [r3, #12]
+ 80007ec:	4922      	ldr	r1, [pc, #136]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007ee:	69bb      	ldr	r3, [r7, #24]
+ 80007f0:	4313      	orrs	r3, r2
+ 80007f2:	60cb      	str	r3, [r1, #12]
+ 80007f4:	e006      	b.n	8000804 <HAL_GPIO_Init+0x25c>
+        }
+        else
+        {
+          CLEAR_BIT(EXTI->FTSR, iocurrent);
+ 80007f6:	4b20      	ldr	r3, [pc, #128]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 80007f8:	68da      	ldr	r2, [r3, #12]
+ 80007fa:	69bb      	ldr	r3, [r7, #24]
+ 80007fc:	43db      	mvns	r3, r3
+ 80007fe:	491e      	ldr	r1, [pc, #120]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 8000800:	4013      	ands	r3, r2
+ 8000802:	60cb      	str	r3, [r1, #12]
+        }
+
+        /* Configure the event mask */
+        if ((GPIO_Init->Mode & GPIO_MODE_EVT) == GPIO_MODE_EVT)
+ 8000804:	683b      	ldr	r3, [r7, #0]
+ 8000806:	685b      	ldr	r3, [r3, #4]
+ 8000808:	f403 3300 	and.w	r3, r3, #131072	@ 0x20000
+ 800080c:	2b00      	cmp	r3, #0
+ 800080e:	d006      	beq.n	800081e <HAL_GPIO_Init+0x276>
+        {
+          SET_BIT(EXTI->EMR, iocurrent);
+ 8000810:	4b19      	ldr	r3, [pc, #100]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 8000812:	685a      	ldr	r2, [r3, #4]
+ 8000814:	4918      	ldr	r1, [pc, #96]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 8000816:	69bb      	ldr	r3, [r7, #24]
+ 8000818:	4313      	orrs	r3, r2
+ 800081a:	604b      	str	r3, [r1, #4]
+ 800081c:	e006      	b.n	800082c <HAL_GPIO_Init+0x284>
+        }
+        else
+        {
+          CLEAR_BIT(EXTI->EMR, iocurrent);
+ 800081e:	4b16      	ldr	r3, [pc, #88]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 8000820:	685a      	ldr	r2, [r3, #4]
+ 8000822:	69bb      	ldr	r3, [r7, #24]
+ 8000824:	43db      	mvns	r3, r3
+ 8000826:	4914      	ldr	r1, [pc, #80]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 8000828:	4013      	ands	r3, r2
+ 800082a:	604b      	str	r3, [r1, #4]
+        }
+
+        /* Configure the interrupt mask */
+        if ((GPIO_Init->Mode & GPIO_MODE_IT) == GPIO_MODE_IT)
+ 800082c:	683b      	ldr	r3, [r7, #0]
+ 800082e:	685b      	ldr	r3, [r3, #4]
+ 8000830:	f403 3380 	and.w	r3, r3, #65536	@ 0x10000
+ 8000834:	2b00      	cmp	r3, #0
+ 8000836:	d021      	beq.n	800087c <HAL_GPIO_Init+0x2d4>
+        {
+          SET_BIT(EXTI->IMR, iocurrent);
+ 8000838:	4b0f      	ldr	r3, [pc, #60]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 800083a:	681a      	ldr	r2, [r3, #0]
+ 800083c:	490e      	ldr	r1, [pc, #56]	@ (8000878 <HAL_GPIO_Init+0x2d0>)
+ 800083e:	69bb      	ldr	r3, [r7, #24]
+ 8000840:	4313      	orrs	r3, r2
+ 8000842:	600b      	str	r3, [r1, #0]
+ 8000844:	e021      	b.n	800088a <HAL_GPIO_Init+0x2e2>
+ 8000846:	bf00      	nop
+ 8000848:	10320000 	.word	0x10320000
+ 800084c:	10310000 	.word	0x10310000
+ 8000850:	10220000 	.word	0x10220000
+ 8000854:	10210000 	.word	0x10210000
+ 8000858:	10120000 	.word	0x10120000
+ 800085c:	10110000 	.word	0x10110000
+ 8000860:	40021000 	.word	0x40021000
+ 8000864:	40010000 	.word	0x40010000
+ 8000868:	40010800 	.word	0x40010800
+ 800086c:	40010c00 	.word	0x40010c00
+ 8000870:	40011000 	.word	0x40011000
+ 8000874:	40011400 	.word	0x40011400
+ 8000878:	40010400 	.word	0x40010400
+        }
+        else
+        {
+          CLEAR_BIT(EXTI->IMR, iocurrent);
+ 800087c:	4b0b      	ldr	r3, [pc, #44]	@ (80008ac <HAL_GPIO_Init+0x304>)
+ 800087e:	681a      	ldr	r2, [r3, #0]
+ 8000880:	69bb      	ldr	r3, [r7, #24]
+ 8000882:	43db      	mvns	r3, r3
+ 8000884:	4909      	ldr	r1, [pc, #36]	@ (80008ac <HAL_GPIO_Init+0x304>)
+ 8000886:	4013      	ands	r3, r2
+ 8000888:	600b      	str	r3, [r1, #0]
+        }
+      }
+    }
+
+	position++;
+ 800088a:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 800088c:	3301      	adds	r3, #1
+ 800088e:	627b      	str	r3, [r7, #36]	@ 0x24
+  while (((GPIO_Init->Pin) >> position) != 0x00u)
+ 8000890:	683b      	ldr	r3, [r7, #0]
+ 8000892:	681a      	ldr	r2, [r3, #0]
+ 8000894:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8000896:	fa22 f303 	lsr.w	r3, r2, r3
+ 800089a:	2b00      	cmp	r3, #0
+ 800089c:	f47f ae8e 	bne.w	80005bc <HAL_GPIO_Init+0x14>
+  }
+}
+ 80008a0:	bf00      	nop
+ 80008a2:	bf00      	nop
+ 80008a4:	372c      	adds	r7, #44	@ 0x2c
+ 80008a6:	46bd      	mov	sp, r7
+ 80008a8:	bc80      	pop	{r7}
+ 80008aa:	4770      	bx	lr
+ 80008ac:	40010400 	.word	0x40010400
+
+080008b0 <HAL_GPIO_WritePin>:
+  *            @arg GPIO_PIN_RESET: to clear the port pin
+  *            @arg GPIO_PIN_SET: to set the port pin
+  * @retval None
+  */
+void HAL_GPIO_WritePin(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin, GPIO_PinState PinState)
+{
+ 80008b0:	b480      	push	{r7}
+ 80008b2:	b083      	sub	sp, #12
+ 80008b4:	af00      	add	r7, sp, #0
+ 80008b6:	6078      	str	r0, [r7, #4]
+ 80008b8:	460b      	mov	r3, r1
+ 80008ba:	807b      	strh	r3, [r7, #2]
+ 80008bc:	4613      	mov	r3, r2
+ 80008be:	707b      	strb	r3, [r7, #1]
+  /* Check the parameters */
+  assert_param(IS_GPIO_PIN(GPIO_Pin));
+  assert_param(IS_GPIO_PIN_ACTION(PinState));
+
+  if (PinState != GPIO_PIN_RESET)
+ 80008c0:	787b      	ldrb	r3, [r7, #1]
+ 80008c2:	2b00      	cmp	r3, #0
+ 80008c4:	d003      	beq.n	80008ce <HAL_GPIO_WritePin+0x1e>
+  {
+    GPIOx->BSRR = GPIO_Pin;
+ 80008c6:	887a      	ldrh	r2, [r7, #2]
+ 80008c8:	687b      	ldr	r3, [r7, #4]
+ 80008ca:	611a      	str	r2, [r3, #16]
+  }
+  else
+  {
+    GPIOx->BSRR = (uint32_t)GPIO_Pin << 16u;
+  }
+}
+ 80008cc:	e003      	b.n	80008d6 <HAL_GPIO_WritePin+0x26>
+    GPIOx->BSRR = (uint32_t)GPIO_Pin << 16u;
+ 80008ce:	887b      	ldrh	r3, [r7, #2]
+ 80008d0:	041a      	lsls	r2, r3, #16
+ 80008d2:	687b      	ldr	r3, [r7, #4]
+ 80008d4:	611a      	str	r2, [r3, #16]
+}
+ 80008d6:	bf00      	nop
+ 80008d8:	370c      	adds	r7, #12
+ 80008da:	46bd      	mov	sp, r7
+ 80008dc:	bc80      	pop	{r7}
+ 80008de:	4770      	bx	lr
+
+080008e0 <__libc_init_array>:
+ 80008e0:	b570      	push	{r4, r5, r6, lr}
+ 80008e2:	2600      	movs	r6, #0
+ 80008e4:	4d0c      	ldr	r5, [pc, #48]	@ (8000918 <__libc_init_array+0x38>)
+ 80008e6:	4c0d      	ldr	r4, [pc, #52]	@ (800091c <__libc_init_array+0x3c>)
+ 80008e8:	1b64      	subs	r4, r4, r5
+ 80008ea:	10a4      	asrs	r4, r4, #2
+ 80008ec:	42a6      	cmp	r6, r4
+ 80008ee:	d109      	bne.n	8000904 <__libc_init_array+0x24>
+ 80008f0:	f000 f81a 	bl	8000928 <_init>
+ 80008f4:	2600      	movs	r6, #0
+ 80008f6:	4d0a      	ldr	r5, [pc, #40]	@ (8000920 <__libc_init_array+0x40>)
+ 80008f8:	4c0a      	ldr	r4, [pc, #40]	@ (8000924 <__libc_init_array+0x44>)
+ 80008fa:	1b64      	subs	r4, r4, r5
+ 80008fc:	10a4      	asrs	r4, r4, #2
+ 80008fe:	42a6      	cmp	r6, r4
+ 8000900:	d105      	bne.n	800090e <__libc_init_array+0x2e>
+ 8000902:	bd70      	pop	{r4, r5, r6, pc}
+ 8000904:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000908:	4798      	blx	r3
+ 800090a:	3601      	adds	r6, #1
+ 800090c:	e7ee      	b.n	80008ec <__libc_init_array+0xc>
+ 800090e:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000912:	4798      	blx	r3
+ 8000914:	3601      	adds	r6, #1
+ 8000916:	e7f2      	b.n	80008fe <__libc_init_array+0x1e>
+ 8000918:	08000940 	.word	0x08000940
+ 800091c:	08000940 	.word	0x08000940
+ 8000920:	08000940 	.word	0x08000940
+ 8000924:	08000944 	.word	0x08000944
+
+08000928 <_init>:
+ 8000928:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800092a:	bf00      	nop
+ 800092c:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800092e:	bc08      	pop	{r3}
+ 8000930:	469e      	mov	lr, r3
+ 8000932:	4770      	bx	lr
+
+08000934 <_fini>:
+ 8000934:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000936:	bf00      	nop
+ 8000938:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800093a:	bc08      	pop	{r3}
+ 800093c:	469e      	mov	lr, r3
+ 800093e:	4770      	bx	lr

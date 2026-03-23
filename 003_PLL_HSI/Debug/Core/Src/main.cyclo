@@ -1,0 +1,4 @@
+../Core/Src/main.c:16:5:main	1
+../Core/Src/main.c:46:6:SystemClock_Config	7
+../Core/Src/main.c:130:6:UART2_Init	2
+../Core/Src/main.c:145:6:Error_handler	1

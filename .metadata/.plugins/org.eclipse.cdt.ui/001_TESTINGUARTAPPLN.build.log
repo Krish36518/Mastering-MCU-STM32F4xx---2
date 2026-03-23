@@ -1,0 +1,10 @@
+11:50:17 **** Incremental Build of configuration Debug for project 001_TESTINGUARTAPPLN ****
+make -j18 all 
+arm-none-eabi-size  001_TESTINGUARTAPPLN.elf 
+   text	   data	    bss	    dec	    hex	filename
+   8688	     36	   1692	  10416	   28b0	001_TESTINGUARTAPPLN.elf
+Finished building: default.size.stdout
+ 
+
+11:50:18 Build Finished. 0 errors, 0 warnings. (took 224ms)
+

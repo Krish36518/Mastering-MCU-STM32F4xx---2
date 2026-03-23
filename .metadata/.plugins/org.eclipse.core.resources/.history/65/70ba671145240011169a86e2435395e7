@@ -1,0 +1,244 @@
+#include "stm32f4xx_hal.h"
+#include "main.h"
+#include <string.h>
+#include <stdio.h>
+
+
+void SystemClock_Config(uint8_t);
+void GPIO_Button_Init(void);
+void Error_handler(void);
+void UART2_Init(void);
+void RTC_Init(void);
+void RTC_Calendar_Init(void);
+char* getday(unit8_t no);
+
+UART_HandleTypeDef huart2;
+RTC_HandleTypeDef hrtc;
+
+
+int main(void)
+{
+	HAL_Init();
+
+	SystemClock_Config(SYS_CLOCK_50MHZ);
+
+	GPIO_Button_Init();
+
+	UART2_Init();
+
+	RTC_init();
+
+	RTC_Calendar_Init();
+
+
+	while(1);
+
+	return(0);
+
+
+}
+
+
+void SystemClock_Config(uint8_t clock_freq)
+{
+	uint32_t Flatency;
+	__HAL_RCC_PWR_CLK_ENABLE();
+
+	RCC_ClkInitTypeDef clk_init;
+	RCC_OscInitTypeDef osc_init;
+
+	memset(&clk_init,0,sizeof(clk_init));
+	memset(&osc_init,0,sizeof(osc_init));
+
+	osc_init.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+	osc_init.HSEState = RCC_HSE_ON;
+	osc_init.PLL.PLLState = RCC_PLL_ON;
+	osc_init.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+
+	switch(clock_freq)
+	{
+	case SYS_CLOCK_50MHZ:
+		osc_init.PLL.PLLM = 25;
+		osc_init.PLL.PLLN = 100;
+		osc_init.PLL.PLLP = 2;
+
+		clk_init.ClockType = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+		clk_init.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+		clk_init.AHBCLKDivider = RCC_SYSCLK_DIV1;
+		clk_init.APB1CLKDivider = RCC_HCLK_DIV2;
+		clk_init.APB2CLKDivider = RCC_HCLK_DIV2;
+
+		Flatency = FLASH_ACR_LATENCY_1WS;
+
+		break;
+	case SYS_CLOCK_84MHZ:
+		osc_init.PLL.PLLM = 25;
+		osc_init.PLL.PLLN = 168;
+		osc_init.PLL.PLLP = 2;
+
+		clk_init.ClockType = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+		clk_init.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+		clk_init.AHBCLKDivider = RCC_SYSCLK_DIV1;
+		clk_init.APB1CLKDivider = RCC_HCLK_DIV2;
+		clk_init.APB2CLKDivider = RCC_HCLK_DIV2;
+
+		Flatency = FLASH_ACR_LATENCY_2WS;
+		break;
+	case SYS_CLOCK_120MHZ:
+		osc_init.PLL.PLLM = 25;
+		osc_init.PLL.PLLN = 240;
+		osc_init.PLL.PLLP = 2;
+
+		clk_init.ClockType = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+		clk_init.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+		clk_init.AHBCLKDivider = RCC_SYSCLK_DIV2;
+		clk_init.APB1CLKDivider = RCC_HCLK_DIV2;
+		clk_init.APB2CLKDivider = RCC_HCLK_DIV1;
+
+		Flatency = FLASH_ACR_LATENCY_3WS;
+		break;
+
+
+	case SYS_CLOCK_180MHZ:
+		__HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
+
+
+		osc_init.PLL.PLLM = 25;
+		osc_init.PLL.PLLN = 360;
+		osc_init.PLL.PLLP = 2;
+
+		clk_init.ClockType = RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+		clk_init.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+		clk_init.AHBCLKDivider = RCC_SYSCLK_DIV2;
+		clk_init.APB1CLKDivider = RCC_HCLK_DIV2;
+		clk_init.APB2CLKDivider = RCC_HCLK_DIV1;
+
+		Flatency = FLASH_ACR_LATENCY_3WS;
+		break;
+
+	default:
+		return;
+
+	}
+
+	HAL_StatusTypeDef status;
+
+	status = HAL_RCC_OscConfig(&osc_init);
+	if(status != HAL_OK)
+	{
+		Error_handler();
+	}
+
+	if(HAL_RCC_ClockConfig(&clk_init,Flatency) != HAL_OK)
+	{
+		Error_handler();
+	}
+
+	HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq()/1000);
+
+	HAL_SYSTICK_CLKSourceConfig(SYSTICK_CLKSOURCE_HCLK);
+
+
+}
+void RTC_Init(void)
+{
+	hrtc.Instance = RTC;
+	hrtc.Init.HourFormat = RTC_HOURFORMAT_24;
+	hrtc.Init.AsynchPrediv = 0x7F;
+	hrtc.Init.SynchPrediv = 0xFF;
+	hrtc.Init.OutPut = RTC_OUTPUT_DISABLE;
+	hrtc.Init.OutPutPolarity = RTC_OUTPUT_POLARITY_LOW ;
+	hrtc.Init.OutPutType = RTC_OUTPUT_TYPE_OPENDRAIN;
+
+	if(HAL_RTC_Init(&hrtc) != HAL_OK)
+	{
+		Error_handler();
+	}
+}
+
+
+void Error_handler(void)
+{
+	while(1);
+}
+void UART2_Init(void)
+{
+
+	huart2.Instance = USART2;
+	huart2.Init.BaudRate = 460800;
+	huart2.Init.WordLength = UART_WORDLENGTH_8B;
+	huart2.Init.StopBits = UART_STOPBITS_1 ;
+	huart2.Init.Parity = UART_PARITY_NONE;
+	huart2.Init.Mode = UART_MODE_TX_RX;
+	huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+	if((HAL_UART_Init(&huart2)) != HAL_OK)
+	{
+		Error_handler();
+	}
+}
+void GPIO_Button_Init(void)
+{
+	GPIO_InitTypeDef buttongpio;
+	__HAL_RCC_GPIOCA_CLK_ENABLE();
+
+	buttongpio.Pin = GPIO_PIN_0;
+	buttongpio.Mode = GPIO_MODE_IT_FALLING;
+	buttongpio.Pull = GPIO_PULLUP;
+
+	HAL_GPIO_Init(GPIOA,&buttongpio);
+
+	HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+	HAL_NVIC_SetPriority(EXTI0_IRQn,15,0);
+}
+void RTC_Calendar_Init(void)
+{
+	RTC_TimeTypeDef hrtc_time;
+	RTC_DateTypeDef hrtc_date;
+
+	hrtc_time.Hours = 2;
+	hrtc_time.Minutes = 5;
+	hrtc_time.Seconds = 22;
+	hrtc_time.TimeFormat = RTC_HOURFORMAT12_PM;
+
+	if(HAL_RTC_SetTime(&hrtc,&hrtc_time,RTC_FORMAT_BIN) != HAL_OK)
+	{
+		Error_handler();
+	}
+
+	hrtc_date.WeekDay = RTC_WEEKDAY_MONDAY;
+	hrtc_date.Month = RTC_MONTH_APRIL;
+	hrtc_date.Date = 18;
+	hrtc_date.Year = 5;
+
+	if(HAL_RTC_SetDate(&hrtc,&hrtc_date, RTC_FORMAT_BIN) != HAL_OK)
+	{
+		Error_handler();
+	}
+}
+char* getday(unit8_t no)
+{
+	char *weekdays[]= {"Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"};
+	return weekdays[no-1];
+}
+
+
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+	char msg[60];
+	char msg1[60];
+
+	RTC_TimeTypeDef RTC_ReadTime;
+	RTC_DateTypeDef RTC_ReadDate;
+
+	HAL_RTC_GetTime(&hrtc, &RTC_ReadTime, RTC_FORMAT_BIN);
+	HAL_RTC_GetDate(&hrtc, &RTC_ReadDate, RTC_FORMAT_BIN);
+
+	sprintf(msg,"Current time is %02d : %02d : %02d \r\n",RTC_ReadTime.Hours,RTC_ReadTime.Minutes,RTC_ReadTime.Seconds);
+	sprintf(msg1,"Current date is %02d-%02d-%02d <%s> \r\n",RTC_ReadDate.Date,RTC_ReadDate.Month,RTC_ReadDate.Year,getday(RTC_ReadDate.WeekDay));
+
+	HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+	HAL_UART_Transmit(&huart2,(uint8_t*)msg1,strlen(msg1),HAL_MAX_DELAY);
+
+
+}

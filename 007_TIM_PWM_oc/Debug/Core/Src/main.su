@@ -1,0 +1,5 @@
+../Core/Src/main.c:15:5:main	8	static
+../Core/Src/main.c:50:6:TIM2_Init	40	static
+../Core/Src/main.c:99:6:GPIO_LED_Init	32	static
+../Core/Src/main.c:111:6:SystemClock_Config	104	static
+../Core/Src/main.c:215:6:Error_handler	4	static

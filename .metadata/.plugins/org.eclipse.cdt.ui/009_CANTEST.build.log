@@ -1,0 +1,10 @@
+15:28:53 **** Incremental Build of configuration Debug for project 009_CANTEST ****
+make -j18 all 
+arm-none-eabi-size  009_CANTEST.elf 
+   text	   data	    bss	    dec	    hex	filename
+  11380	     96	   2016	  13492	   34b4	009_CANTEST.elf
+Finished building: default.size.stdout
+ 
+
+15:28:54 Build Finished. 0 errors, 0 warnings. (took 298ms)
+

@@ -1,0 +1,10 @@
+14:05:40 **** Incremental Build of configuration Debug for project 004_PLL_HSE ****
+make -j18 all 
+arm-none-eabi-size  004_PLL_HSE.elf 
+   text	   data	    bss	    dec	    hex	filename
+  11060	     96	   1976	  13132	   334c	004_PLL_HSE.elf
+Finished building: default.size.stdout
+ 
+
+14:05:40 Build Finished. 0 errors, 0 warnings. (took 138ms)
+

@@ -1,0 +1,10 @@
+16:57:14 **** Incremental Build of configuration Debug for project 002_clockconfig_8mhz ****
+make -j18 all 
+arm-none-eabi-size  002_clockconfig_8mhz.elf 
+   text	   data	    bss	    dec	    hex	filename
+  10852	     92	   1972	  12916	   3274	002_clockconfig_8mhz.elf
+Finished building: default.size.stdout
+ 
+
+16:57:15 Build Finished. 0 errors, 0 warnings. (took 373ms)
+

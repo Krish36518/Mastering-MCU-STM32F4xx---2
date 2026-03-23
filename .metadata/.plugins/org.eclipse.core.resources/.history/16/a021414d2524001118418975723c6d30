@@ -1,0 +1,302 @@
+#include "stm32f4xx_hal.h"
+#include "main.h"
+#include <stdio.h>
+#include <string.h>
+
+void SystemClock_Config(void);
+
+void Error_handler(void);
+
+void UART2_Init(void);
+void UART1_Init(void);
+
+void GPIO_Init(void);
+
+void Img_to_char1(void);
+void Img_to_char2(void);
+void combine_to_template(void);
+void store_atpg(void); //checking by storing in page no 1
+
+//void GPIO_Analog_Init(void);
+
+void GPIO_Button_Init(void);
+
+void Scan_finger(void);
+
+UART_HandleTypeDef huart2;
+UART_HandleTypeDef huart1;
+
+TIM_HandleTypeDef htimer2;
+
+char* msg = "Please place your finger on the sensor \r\n";
+
+int main(void)
+{
+	HAL_Init();
+
+	SystemClock_Config();
+
+	UART2_Init();
+
+	UART1_Init();
+
+	GPIO_Button_Init();
+
+	//First we will enroll a fingerprint and store it
+
+	if(HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY) != HAL_OK)
+	{
+		Error_handler();
+	}
+
+	HAL_Delay(1500);
+
+	Scan_finger();
+
+	Img_to_char1();
+
+	HAL_Delay(2500);
+
+	msg = "Please place finger again \r\n";
+
+	if(HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY) != HAL_OK)
+	{
+		Error_handler();
+	}
+
+	HAL_Delay(1500);
+
+	Scan_finger();
+
+	Img_to_char2();
+
+	combine_to_template();
+
+	store_atpg();
+
+	while(1);
+
+	return(0);
+}
+
+void SystemClock_Config(void)
+{
+  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+
+  /** Configure the main internal regulator output voltage */
+  __HAL_RCC_PWR_CLK_ENABLE();
+  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE2);
+
+  /** Initializes the RCC Oscillators according to the specified parameters
+    * in the RCC_OscInitTypeDef structure.
+    *
+    * HSE = 25 MHz (Blackpill), PLL to 84 MHz SYSCLK
+    * VCO = (HSE / M) * N = (25 / 25) * 336 = 336 MHz
+    * SYSCLK = VCO / P = 336 / 4 = 84 MHz
+    * USB/48 MHz = VCO / Q = 336 / 7 = 48 MHz
+    */
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE | RCC_OSCILLATORTYPE_LSI;
+  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.HSIState = RCC_HSI_OFF;
+  RCC_OscInitStruct.LSIState = RCC_LSI_ON;
+  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+  RCC_OscInitStruct.PLL.PLLM = 25;
+  RCC_OscInitStruct.PLL.PLLN = 336;
+  RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV4;
+  RCC_OscInitStruct.PLL.PLLQ = 7;
+
+  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+  {
+    Error_handler();
+  }
+
+  /** Initializes the CPU, AHB and APB buses clocks */
+  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK  |
+                                RCC_CLOCKTYPE_SYSCLK|
+                                RCC_CLOCKTYPE_PCLK1 |
+                                RCC_CLOCKTYPE_PCLK2;
+
+  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;  // 84 MHz
+  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;         // HCLK  = 84 MHz
+  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;          // APB1 = 42 MHz
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;          // APB2 = 84 MHz
+
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
+  {
+    Error_handler();
+  }
+
+  /* Optional: make sure SysTick uses HCLK and has proper priority for FreeRTOS */
+  HAL_SYSTICK_Config(HAL_RCC_GetHCLKFreq() / 1000);
+  HAL_SYSTICK_CLKSourceConfig(SYSTICK_CLKSOURCE_HCLK);
+  HAL_NVIC_SetPriority(SysTick_IRQn, 15, 0);
+}
+void UART2_Init(void)
+{
+
+	huart2.Instance = USART2;
+	huart2.Init.BaudRate = 115200;
+	huart2.Init.WordLength = UART_WORDLENGTH_8B;
+	huart2.Init.StopBits = UART_STOPBITS_1 ;
+	huart2.Init.Parity = UART_PARITY_NONE;
+	huart2.Init.Mode = UART_MODE_TX_RX;
+	huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+	if((HAL_UART_Init(&huart2)) != HAL_OK)
+	{
+		Error_handler();
+	}
+}
+
+void UART1_Init(void)
+{
+
+	huart1.Instance = USART1;
+	huart1.Init.BaudRate = 57600;
+	huart1.Init.WordLength = UART_WORDLENGTH_8B;
+	huart1.Init.StopBits = UART_STOPBITS_1 ;
+	huart1.Init.Parity = UART_PARITY_NONE;
+	huart1.Init.Mode = UART_MODE_TX_RX;
+	huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+	if((HAL_UART_Init(&huart1)) != HAL_OK)
+	{
+		Error_handler();
+	}
+}
+void Error_handler()
+{
+	HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_9);
+}
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+
+	HAL_UART_Transmit(&huart2, (uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+}
+
+void GPIO_Init(void)
+{
+	__HAL_RCC_GPIOA_CLK_ENABLE();
+
+}
+
+void GPIO_Analog_Init(void)
+{
+	GPIO_InitTypeDef gpioAnalog;
+
+	uint32_t pins =  GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5 |
+			GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 |
+			GPIO_PIN_11 | GPIO_PIN_12 | GPIO_PIN_15 ;
+	gpioAnalog.Pin = pins;
+	gpioAnalog.Mode = GPIO_MODE_ANALOG;
+
+	HAL_GPIO_Init(GPIOA,&gpioAnalog);
+
+	uint32_t pinss =  GPIO_PIN_0 |GPIO_PIN_1 | GPIO_PIN_4 | GPIO_PIN_5 |
+			GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 |
+			GPIO_PIN_11 | GPIO_PIN_12 | GPIO_PIN_15 ;
+
+	gpioAnalog.Pin = pinss;
+	HAL_GPIO_Init(GPIOC,&gpioAnalog);
+}
+
+void GPIO_Button_Init(void)
+{
+	GPIO_InitTypeDef buttongpio;
+	__HAL_RCC_GPIOC_CLK_ENABLE();
+
+	__HAL_RCC_GPIOA_CLK_SLEEP_DISABLE();
+	__HAL_RCC_GPIOC_CLK_SLEEP_DISABLE();
+
+	buttongpio.Pin = GPIO_PIN_0;
+	buttongpio.Mode = GPIO_MODE_IT_FALLING;
+	buttongpio.Pull = GPIO_PULLUP;
+
+	HAL_GPIO_Init(GPIOA,&buttongpio);
+
+	HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+	HAL_NVIC_SetPriority(EXTI0_IRQn,15,0);
+
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+	HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
+	if(HAL_UART_Transmit(&huart2, (uint8_t*)msg,strlen(msg),HAL_MAX_DELAY) != HAL_OK)
+	{
+		Error_handler();
+	}
+
+}
+
+void Scan_finger(void)
+{
+    uint8_t data[12];
+
+    while(1)
+    {
+        HAL_UART_Transmit(&huart1,GenImg,sizeof(GenImg),HAL_MAX_DELAY);
+
+        __HAL_UART_CLEAR_OREFLAG(&huart1);
+		__HAL_UART_CLEAR_NEFLAG(&huart1);
+		__HAL_UART_CLEAR_FEFLAG(&huart1);
+
+        if(HAL_UART_Receive(&huart1, data, 12,1000) == HAL_OK)
+        {
+            if(data[9] == 0x00)
+             {
+                 msg = "Finger detected\r\n";
+                 HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+                 break;
+             }
+
+             HAL_Delay(500);
+        }
+
+    }
+}
+
+void Img_to_char1(void)
+{
+	uint8_t data[12];
+	HAL_UART_Transmit(&huart1,Genchar1,sizeof(Genchar1),HAL_MAX_DELAY);
+	HAL_UART_Receive(&huart1, data, 12,HAL_MAX_DELAY);
+	if(data[9] == 0x00)
+	{
+		msg = " 1 Converted to Character file \r\n";
+		HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+	}
+}
+void Img_to_char2(void)
+{
+	uint8_t data[12];
+	HAL_UART_Transmit(&huart1,Genchar2,sizeof(Genchar2),HAL_MAX_DELAY);
+	HAL_UART_Receive(&huart1, data, 12,HAL_MAX_DELAY);
+	if(data[9] == 0x00)
+	{
+		msg = " 2 Converted to Character file \r\n";
+		HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+	}
+}
+void combine_to_template(void)
+{
+	uint8_t data[12];
+	HAL_UART_Transmit(&huart1,RegModel,sizeof(RegModel),HAL_MAX_DELAY);
+	HAL_UART_Receive(&huart1, data, 12,HAL_MAX_DELAY);
+	if(data[9] == 0x00)
+	{
+		msg = " Converted to template succesfully \r\n";
+		HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+	}
+}
+void store_atpg(void)
+{
+	uint8_t data[12];
+	HAL_UART_Transmit(&huart1,Store,sizeof(Store),HAL_MAX_DELAY);
+	HAL_UART_Receive(&huart1, data, 12,HAL_MAX_DELAY);
+	if(data[9] == 0x00)
+	{
+		msg = " Stored at page\r\n";
+		HAL_UART_Transmit(&huart2,(uint8_t*)msg,strlen(msg),HAL_MAX_DELAY);
+	}
+}

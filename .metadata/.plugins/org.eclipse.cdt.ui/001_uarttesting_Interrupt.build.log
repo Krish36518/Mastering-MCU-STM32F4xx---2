@@ -1,0 +1,10 @@
+13:22:27 **** Incremental Build of configuration Debug for project 001_uarttesting_Interrupt ****
+make -j18 all 
+arm-none-eabi-size  001_uarttesting_Interrupt.elf 
+   text	   data	    bss	    dec	    hex	filename
+  10856	     16	   2048	  12920	   3278	001_uarttesting_Interrupt.elf
+Finished building: default.size.stdout
+ 
+
+13:22:28 Build Finished. 0 errors, 0 warnings. (took 1s.9ms)
+

@@ -1,0 +1,36 @@
+16:33:48 **** Build of configuration Debug for project 015_BACKUPSRAM_STANDBY ****
+make -j18 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F411xE -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'main':
+../Core/Src/main.c:40:9: warning: implicit declaration of function '__HAL_RCC_BKPSRAM_CLK_ENABLE' [-Wimplicit-function-declaration]
+   40 |         __HAL_RCC_BKPSRAM_CLK_ENABLE();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Core/Src/main.c:51:17: warning: implicit declaration of function 'printsmg'; did you mean 'printf'? [-Wimplicit-function-declaration]
+   51 |                 printsmg("Woke up from standby mode\r\n");
+      |                 ^~~~~~~~
+      |                 printf
+../Core/Src/main.c:55:21: error: unknown type name 'unit32_t'; did you mean 'uint32_t'?
+   55 |                 for(unit32_t i = 0; i < strlen(write_buf) + 1; i ++ )
+      |                     ^~~~~~~~
+      |                     uint32_t
+../Core/Src/main.c:63:25: warning: implicit declaration of function 'printmsg'; did you mean 'printf'? [-Wimplicit-function-declaration]
+   63 |                         printmsg("Sram data is lost! \r\n")
+      |                         ^~~~~~~~
+      |                         printf
+../Core/Src/main.c:63:60: error: expected ';' before '}' token
+   63 |                         printmsg("Sram data is lost! \r\n")
+      |                                                            ^
+      |                                                            ;
+   64 |                 }
+      |                 ~                                           
+../Core/Src/main.c:67:59: error: expected ';' before '}' token
+   67 |                         printmsg("SRAM DATA IS SAFE \r\n")
+      |                                                           ^
+      |                                                           ;
+   68 |                 }
+      |                 ~                                          
+make: *** [Core/Src/subdir.mk:28: Core/Src/main.o] Error 1
+"make -j18 all" terminated with exit code 2. Build might be incomplete.
+
+16:33:50 Build Failed. 4 errors, 3 warnings. (took 1s.563ms)
+

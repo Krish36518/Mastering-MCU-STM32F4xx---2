@@ -1,0 +1,3 @@
+#define SYS_CLOCK_50MHZ  50
+#define SYS_CLOCK_84MHZ  84
+#define SYS_CLOCK_120MHZ 120

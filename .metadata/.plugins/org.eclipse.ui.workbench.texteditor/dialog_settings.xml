@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<item key="replaceBarOpen" value="false"/>
+	<list key="searchhistory">
+		<item value="RTC_AlarmMask_Definitions"/>
+		<item value="uint32_t"/>
+		<item value="RCC_RTC_Clock_Source"/>
+		<item value="RCCEx_Periph_Clock_Selection"/>
+		<item value="RCC_PLL_Config "/>
+		<item value="RCC_Oscillator_Type"/>
+		<item value="RTC_Hour_Formats "/>
+		<item value="BKP"/>
+		<item value="CAN_operating_mode"/>
+		<item value="GPIO_mode_define"/>
+		<item value="tim2"/>
+		<item value="TIM_Counter_Mode"/>
+		<item value="ActiveITs"/>
+		<item value="CAN1_TX"/>
+		<item value="CAN1"/>
+	</list>
+	<list key="replacehistory">
+		<item value="uint8_t"/>
+	</list>
+</section>

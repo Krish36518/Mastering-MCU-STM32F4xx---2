@@ -1,0 +1,9 @@
+../Core/Src/main.c:30:5:main	3
+../Core/Src/main.c:70:6:TIM2_Init	3
+../Core/Src/main.c:95:6:SystemClock_Config	9
+../Core/Src/main.c:196:6:HAL_TIM_IC_CaptureCallback	4
+../Core/Src/main.c:213:6:HAL_TIM_PeriodElapsedCallback	1
+../Core/Src/main.c:217:6:LSE_config	1
+../Core/Src/main.c:233:6:TIM3_Init	2
+../Core/Src/main.c:248:6:Error_handler	1
+../Core/Src/main.c:252:6:GPIO_LED_Init	1
